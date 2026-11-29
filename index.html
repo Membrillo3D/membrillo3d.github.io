@@ -344,10 +344,10 @@ body.bloqueado { overflow: hidden; }
 .cal::before { left: -4%; } .cal::after { right: -4%; }
 .pn { position: relative; perspective: 700px; }
 .pn::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: rgba(0,0,0,.55); z-index: 6; }
-.pn .h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: color-mix(in srgb, var(--caja) 90%, #000); backface-visibility: hidden; transition: background .35s; }
+.pn .h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--num); backface-visibility: hidden; transition: background .35s; }
 .pn .u, .pn .fu { top: 0; border-radius: 9% 9% 0 0 / 16% 16% 0 0; }
 .pn .l, .pn .fl { bottom: 0; border-radius: 0 0 9% 9% / 0 0 16% 16%; }
-.pn .h span { position: absolute; left: 0; right: 0; height: 200%; display: grid; place-items: center; color: var(--num); font-weight: 700; font-size: 17cqw; letter-spacing: -.04em; line-height: 1; transition: color .35s; }
+.pn .h span { position: absolute; left: 0; right: 0; height: 200%; display: grid; place-items: center; color: var(--caja); font-weight: 700; font-size: 17cqw; letter-spacing: -.04em; line-height: 1; transition: color .35s; }
 .pn .u span, .pn .fu span { top: 0; }
 .pn .l span, .pn .fl span { top: -100%; }
 .pn .fu { transform-origin: 50% 100%; z-index: 4; visibility: hidden; }
@@ -406,8 +406,8 @@ body.bloqueado { overflow: hidden; }
           <div class="pn" id="calDia"></div>
         </div>
         <button class="btn alt sm" id="calGirar" type="button">Girar un día</button>
-        <div class="grupo"><div class="cab"><h3>Caja</h3><span class="elegido" id="n-caja"></span></div><div class="swatches" id="sw-caja"></div></div>
-        <div class="grupo"><div class="cab"><h3>Números</h3><span class="elegido" id="n-num"></span></div><div class="swatches" id="sw-num"></div></div>
+        <div class="grupo"><div class="cab"><h3>Caja y números</h3><span class="elegido" id="n-caja"></span></div><div class="swatches" id="sw-caja"></div></div>
+        <div class="grupo"><div class="cab"><h3>Fondo de los números</h3><span class="elegido" id="n-num"></span></div><div class="swatches" id="sw-num"></div></div>
       </div>
       <a class="btn" id="mPedir" href="https://wa.me/">Consultar por WhatsApp</a>
     </div>
@@ -458,7 +458,7 @@ const PRODUCTOS = [
   { n: "Faro", c: "llaveros", d: "Llavero con forma de faro, rojo y blanco con la luz amarilla.", i: "keychain", f: "llavero-faro.jpg", p: "50% 55%", col: TODOS },
   { n: "Lámpara Dreamy", c: "lamparas", d: "Un personaje sentado que sostiene la pantalla. Luz suave para la mesa de luz.", i: "lamp", fotos: ["lampara-dreamy.jpg", "lampara-relax.jpg"], p: "50% 62%", col: TODOS },
   { n: "Onigiri maker", c: "cocina", d: "Molde para armar onigiris triangulares, parejos y rápido.", i: "onigiri", f: "onigiri-maker.jpg", p: "50% 45%", col: TODOS },
-  { n: "Calendario perpetuo", c: "relojes", d: "Los números giran a mano para cambiar el día y el mes. Elegís el color de la caja y de los números.", i: "clip", f: "calendario-perpetuo.jpg", col: TODOS, personalizable: "calendario" }
+  { n: "Calendario perpetuo", c: "relojes", d: "Los números giran a mano para cambiar el día y el mes. Elegís el color de la caja y los números, y el del fondo.", i: "clip", f: "calendario-perpetuo.jpg", col: TODOS, personalizable: "calendario" }
 ];
 
 /* ====== Dibujitos (para productos sin foto) ====== */
@@ -791,7 +791,7 @@ function pintarCal() {
   $("n-num").textContent = NUMS[calEstado.num].n;
   document.querySelectorAll("#sw-caja .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === calEstado.caja));
   document.querySelectorAll("#sw-num .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === calEstado.num));
-  $("mPedir").href = wa(`Hola! Quiero consultar por: ${ficha.p.n}. Caja ${CAJAS[calEstado.caja].n.toLowerCase()}, números ${NUMS[calEstado.num].n.toLowerCase()}.`);
+  $("mPedir").href = wa(`Hola! Quiero consultar por: ${ficha.p.n}. Caja y números ${CAJAS[calEstado.caja].n.toLowerCase()}, fondo de los números ${NUMS[calEstado.num].n.toLowerCase()}.`);
 }
 
 /* ====== Configurador de lámpara ====== */
