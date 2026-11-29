@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Membrillo 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Idea de layout: catálogo en grilla de líneas finas, tipografía grande, mucho blanco. Las fotos son el color. */
+:root {
+  --blanco: #ffffff;
+  --papel: #f5f4f1;
+  --tinta: #141414;
+  --gris: #77746f;
+  --linea: #d8d6d1;
+  --naranja: #f07a1a; --membrillo: #f2c14e;
+  --fuente: "Poppins", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--blanco); color: var(--tinta); font-family: var(--fuente); font-size: 15px; line-height: 1.55; font-weight: 400; }
+img, svg { max-width: 100%; }
+h1, h2, h3 { margin: 0; font-weight: 700; text-wrap: balance; letter-spacing: -.03em; line-height: 1; }
+p { margin: 0; }
+a { color: inherit; }
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+.frame { width: min(1120px, 100% - 24px); margin-inline: auto; border-inline: 1px solid var(--linea); }
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+
+/* portada */
+.hero { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--linea); }
+.hero .marca { padding: 40px 20px 28px; }
+.hero h1 { font-size: clamp(52px, 15vw, 132px); }
+.hero .aside { padding: 20px; border-top: 1px solid var(--linea); display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+.hero .aside p.t { font-size: 17px; font-weight: 500; max-width: 30ch; line-height: 1.4; }
+.hero .punto { color: var(--naranja); }
+.hero .aside p.t { font-size: 26px; font-weight: 600; max-width: 18ch; line-height: 1.2; letter-spacing: -.01em; }
+.hero .aside mark { background: linear-gradient(transparent 62%, var(--naranja) 62% 92%, transparent 92%); color: inherit; padding: 0 2px; }
+.hero .aside p.sub { margin-top: 14px; font-size: 14px; color: var(--gris); }
+.hero .pedidos { display: inline-block; margin-top: 16px; background: var(--naranja); color: #fff; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 7px 12px; }
+.hero .aside a.ig { font-weight: 600; font-size: 13px; letter-spacing: .04em; text-decoration: none; border-bottom: 1.5px solid var(--tinta); align-self: flex-start; }
+
+/* apartados */
+.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--linea); scrollbar-width: none; position: sticky; top: 0; background: var(--blanco); z-index: 5; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; background: none; border: 0; border-right: 1px solid var(--linea); padding: 15px 20px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gris); cursor: pointer; position: relative; }
+.tab:hover { color: var(--tinta); }
+.tab[aria-selected="true"] { color: var(--tinta); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--tinta); }
+
+.cabecera { display: flex; justify-content: space-between; align-items: end; gap: 12px; padding: 30px 20px 18px; border-bottom: 1px solid var(--linea); }
+.cabecera h2 { font-size: clamp(30px, 6vw, 52px); }
+.cuenta { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); white-space: nowrap; }
+
+/* grilla de productos */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); margin-right: -1px; }
+.card { border-left: 1px solid var(--linea); border-top: 1px solid var(--linea); margin-top: -1px; display: flex; flex-direction: column; background: var(--blanco); }
+.grid .card:nth-child(-n+2) { margin-top: 0; border-top: 0; }
+.media { aspect-ratio: 1 / 1; background: var(--papel); position: relative; overflow: hidden; display: grid; place-items: center; border: 0; padding: 0; width: 100%; cursor: pointer; font: inherit; color: inherit; }
+.media .mas { position: absolute; right: 8px; bottom: 8px; background: var(--blanco); border: 1px solid var(--tinta); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; }
+.info h3 { cursor: pointer; }
+.media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, center); transition: transform .5s ease; }
+.card:hover .media img { transform: scale(1.04); }
+.media svg { width: 52%; --acc: var(--membrillo); }
+.info { padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; border-top: 1px solid var(--linea); }
+.info .cat { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.info .fila { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.info h3 { font-size: 17px; letter-spacing: -.02em; line-height: 1.15; }
+.info .fila { flex-wrap: wrap; row-gap: 4px; }
+.precio.sin { flex-basis: 100%; }
+.precio { font-size: 12px; font-weight: 600; color: var(--gris); white-space: nowrap; }
+.info .desc { font-size: 13px; line-height: 1.5; color: #4a4845; flex: 1; }
+.info .pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+.puntos { display: flex; gap: 6px; align-items: center; }
+.libre { font-size: 12px; font-weight: 500; color: var(--gris); letter-spacing: .02em; }
+.puntos .mas { font-size: 12px; font-weight: 600; color: var(--gris); line-height: 1; }
+.puntos i { width: 14px; height: 14px; border-radius: 50%; background: var(--c); border: 1px solid rgba(0,0,0,.25); display: block; }
+.accion { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; background: none; border: 0; border-bottom: 1.5px solid var(--tinta); padding: 2px 0; cursor: pointer; color: var(--tinta); margin-left: auto; white-space: nowrap; }
+.accion:hover { background: var(--membrillo); border-color: var(--membrillo); }
+.card[hidden] { display: none; }
+.vacio { grid-column: 1 / -1; padding: 40px 20px; font-weight: 500; color: var(--gris); border-left: 1px solid var(--linea); }
+
+/* configurador */
+.lab[hidden], .regalos[hidden] { display: none; }
+.lab { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); display: grid; grid-template-columns: 1fr; }
+.stage { background: var(--papel); position: relative; display: grid; place-items: center; padding: 28px 10px 18px; transition: background .4s; }
+.stage.on { background: #f7f2e3; }
+.stage svg { width: min(100%, 340px); height: auto; display: block; }
+.stage .toggle { position: absolute; right: 14px; top: 14px; }
+.panel { padding: 26px 20px 30px; display: grid; gap: 22px; align-content: start; }
+.panel h2 { font-size: clamp(34px, 7vw, 56px); }
+.panel .lead { color: #4a4845; max-width: 40ch; margin-top: 12px; }
+.grupo { border-top: 1px solid var(--linea); padding-top: 14px; }
+.grupo .cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.grupo h3 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--gris); }
+.grupo .elegido { font-size: 14px; font-weight: 600; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(0,0,0,.3); background: var(--c); cursor: pointer; padding: 0; transition: transform .12s; }
+.sw:hover { transform: scale(1.08); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--blanco), 0 0 0 5px var(--tinta); }
+.resumen { border-top: 1px solid var(--linea); padding-top: 16px; display: grid; gap: 12px; }
+.resumen .frase { font-weight: 600; font-size: 16px; line-height: 1.35; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font-family: var(--fuente); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px 20px; border: 1px solid var(--tinta); background: var(--tinta); color: var(--blanco); transition: background .15s, color .15s; }
+.btn:hover { background: var(--membrillo); color: var(--tinta); border-color: var(--tinta); }
+.btn.alt { background: var(--blanco); color: var(--tinta); }
+.btn.alt:hover { background: var(--membrillo); }
+.btn.sm { min-height: 36px; padding: 6px 12px; font-size: 11px; }
+.msg { font-size: 13px; color: var(--gris); min-height: 1.5em; }
+
+/* regalos con logo */
+.regalos { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--linea); }
+.regalos .texto { padding: 30px 20px; display: grid; gap: 14px; align-content: start; }
+.regalos h2 { font-size: clamp(32px, 6vw, 52px); }
+.regalos p { max-width: 38ch; color: #4a4845; }
+.regalos .texto .btn { justify-self: start; }
+.packs { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--linea); }
+.pack { padding: 22px 20px; border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.pack:nth-child(2n) { border-right: 0; }
+.pack:nth-last-child(-n+2) { border-bottom: 0; }
+.pack b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.pack span { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gris); }
+
+/* pasos y pie */
+.pasos { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--linea); }
+.paso { padding: 24px 20px; border-top: 1px solid var(--linea); }
+.paso:first-child { border-top: 0; }
+.paso .n { font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--gris); }
+.paso b { display: block; font-size: 22px; letter-spacing: -.02em; margin: 6px 0 4px; }
+.paso p { color: #4a4845; max-width: 32ch; }
+.pie-pag { display: grid; grid-template-columns: 1fr; gap: 22px; padding: 28px 20px 44px; font-size: 14px; }
+.pie-marca { display: flex; flex-direction: column; gap: 4px; }
+.pie-marca b { font-size: 28px; letter-spacing: -.04em; line-height: 1; }
+.pie-marca span { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.contacto { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--linea); }
+.contacto > div { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); align-items: baseline; }
+.contacto dt { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.contacto dd { margin: 0; overflow-wrap: anywhere; }
+.pie-pag a { font-weight: 600; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.pie-pag a:hover { background: var(--membrillo); }
+@media (min-width: 720px) { .pie-pag { grid-template-columns: 1fr 1.2fr; gap: 40px; padding: 40px 28px 56px; } }
+
+@media (min-width: 720px) {
+  body { font-size: 16px; }
+  .hero { grid-template-columns: 1.4fr 1fr; }
+  .hero .aside { border-top: 0; border-left: 1px solid var(--linea); }
+  .hero .marca { padding: 56px 28px 36px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid .card:nth-child(-n+3) { margin-top: 0; border-top: 0; }
+  .grid .card:nth-child(2) { }
+  .lab { grid-template-columns: 1fr 1fr; }
+  .stage { padding: 40px 20px 30px; }
+  .panel { padding: 40px 32px; border-left: 1px solid var(--linea); }
+  .regalos { grid-template-columns: 1fr 1fr; }
+  .regalos .texto { padding: 40px 32px; }
+  .packs { border-top: 0; border-left: 1px solid var(--linea); }
+  .pasos { grid-template-columns: repeat(3, 1fr); }
+  .paso { border-top: 0; border-left: 1px solid var(--linea); padding: 32px 28px; }
+  .paso:first-child { border-left: 0; }
+  .cabecera { padding: 36px 28px 20px; }
+  .info { padding: 16px 18px 18px; }
+}
+@media (min-width: 720px) and (max-width: 719px) {}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <header class="hero">
+    <div class="marca">
+      <p class="eyebrow">Impreso capa por capa</p>
+      <h1 style="margin-top:14px">Membrillo<span class="punto">.</span></h1>
+    </div>
+    <div class="aside">
+      <div>
+        <p class="t">Todo lo que buscás,<br><mark>en un solo lugar.</mark></p>
+        <p class="sub">Objetos impresos en 3D en Mar del Plata.</p>
+        <span class="pedidos">Pedidos minoristas y mayoristas</span>
+      </div>
+      <a class="ig" href="https://www.instagram.com/membrillo3d/">@membrillo3d</a>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Apartados" id="tabs"></nav>
+
+  <section id="catalogo">
+    <div class="cabecera"><h2 id="tituloSec">Todo</h2><span class="cuenta" id="cuenta"></span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="lab" id="lampara" hidden>
+    <div class="stage on" id="stage">
+      <button class="btn alt sm toggle" id="toggle" type="button" aria-pressed="true">Apagar luz</button>
+      <svg class="lamp on" id="lamp" viewBox="0 0 320 400" role="img" aria-label="Lámpara que cambia de color a medida que elegís">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" class="stop-luz" stop-opacity=".95"/>
+            <stop offset="100%" class="stop-luz" stop-opacity="0"/>
+          </radialGradient>
+          <clipPath id="clipShade"><path d="M86 196 L116 72 Q160 56 204 72 L234 196 Q160 214 86 196 Z"/></clipPath>
+          <clipPath id="clipBase"><path d="M116 214 Q160 198 204 214 L214 304 Q160 318 106 304 Z"/><rect x="120" y="296" width="34" height="72" rx="16"/><rect x="166" y="296" width="34" height="72" rx="16"/></clipPath>
+        </defs>
+        <ellipse class="glow" cx="160" cy="170" rx="165" ry="165" fill="url(#g)"/>
+        <ellipse cx="160" cy="380" rx="104" ry="12" fill="#141414" opacity=".12"/>
+        <ellipse cx="136" cy="368" rx="30" ry="13" class="p-base" stroke="#141414" stroke-width="3"/>
+        <ellipse cx="184" cy="368" rx="30" ry="13" class="p-base" stroke="#141414" stroke-width="3"/>
+        <rect x="120" y="296" width="34" height="72" rx="16" class="p-base" stroke="#141414" stroke-width="3"/>
+        <rect x="166" y="296" width="34" height="72" rx="16" class="p-base" stroke="#141414" stroke-width="3"/>
+        <rect x="146" y="190" width="28" height="30" rx="10" class="p-base" stroke="#141414" stroke-width="3"/>
+        <path d="M116 214 Q160 198 204 214 L214 304 Q160 318 106 304 Z" class="p-base" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+        <g clip-path="url(#clipBase)" stroke="#fff" stroke-opacity=".22" stroke-width="2">
+          <path d="M60 222H260M60 232H260M60 242H260M60 252H260M60 262H260M60 272H260M60 282H260M60 292H260M60 302H260M60 312H260M60 322H260M60 332H260M60 342H260M60 352H260M60 362H260"/>
+        </g>
+        <rect x="98" y="244" width="124" height="28" rx="14" transform="rotate(-8 160 258)" class="p-base" stroke="#141414" stroke-width="3"/>
+        <rect x="98" y="248" width="124" height="28" rx="14" transform="rotate(8 160 262)" class="p-base" stroke="#141414" stroke-width="3"/>
+        <path d="M86 196 L116 72 Q160 56 204 72 L234 196 Q160 214 86 196 Z" class="p-shade" stroke="#141414" stroke-width="3" stroke-linejoin="round"/>
+        <g clip-path="url(#clipShade)" stroke="#fff" stroke-opacity=".28" stroke-width="2">
+          <path d="M60 84H260M60 94H260M60 104H260M60 114H260M60 124H260M60 134H260M60 144H260M60 154H260M60 164H260M60 174H260M60 184H260M60 194H260"/>
+        </g>
+        <ellipse class="bulb-on p-luz" cx="160" cy="196" rx="60" ry="9"/>
+        <path d="M116 72 Q160 56 204 72" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <div>
+        <p class="eyebrow">Personalizable</p>
+        <h2 style="margin-top:10px">Armá tu lámpara.</h2>
+        <p class="lead">Elegí los colores y mirá cómo cambia al instante. Las líneas finas son las capas de la impresión 3D.</p>
+      </div>
+      <div class="grupo">
+        <div class="cab"><h3>Base</h3><span class="elegido" id="n-base"></span></div>
+        <div class="swatches" id="sw-base"></div>
+      </div>
+      <div class="grupo">
+        <div class="cab"><h3>Pantalla</h3><span class="elegido" id="n-pantalla"></span></div>
+        <div class="swatches" id="sw-pantalla"></div>
+      </div>
+      <div class="grupo">
+        <div class="cab"><h3>Luz</h3><span class="elegido" id="n-luz"></span></div>
+        <div class="swatches" id="sw-luz"></div>
+      </div>
+      <div class="resumen">
+        <p class="frase" id="frase"></p>
+        <div class="acciones">
+          <a class="btn" id="pedirLampara" href="https://wa.me/">Pedir por WhatsApp</a>
+          <button class="btn alt" id="sorpresa" type="button">Sorprendeme</button>
+          <button class="btn alt" id="copiar" type="button">Copiar pedido</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="regalos" id="regalos" hidden>
+    <div class="texto">
+      <p class="eyebrow">Para empresas, eventos y clubes</p>
+      <h2>Regalos con tu logo.</h2>
+      <p>Llaveros y mates con tu marca. Contanos la idea y la imprimimos.</p>
+      <a class="btn" id="pedirLogo" href="https://wa.me/">Pedir presupuesto</a>
+    </div>
+    <div class="packs">
+      <div class="pack"><b>25</b><span>Pack mini</span></div>
+      <div class="pack"><b>50</b><span>Pack local</span></div>
+      <div class="pack"><b>100</b><span>Pack marca</span></div>
+      <div class="pack"><b>250+</b><span>Pack evento</span></div>
+    </div>
+  </section>
+
+  <section class="pasos">
+    <div class="paso"><span class="n">01</span><b>Elegí</b><p>Mirá los productos o armá tu lámpara con tus colores.</p></div>
+    <div class="paso"><span class="n">02</span><b>Escribinos</b><p>Mandanos el pedido por WhatsApp y coordinamos todo.</p></div>
+    <div class="paso"><span class="n">03</span><b>Recibilo</b><p>Lo imprimimos y te lo enviamos por Correo Argentino.</p></div>
+  </section>
+
+  <footer class="pie-pag">
+    <div class="pie-marca"><b>Membrillo.</b><span>Mar del Plata</span></div>
+    <dl class="contacto">
+      <div><dt>IG</dt><dd><a href="https://www.instagram.com/membrillo3d/">membrillo3d</a></dd></div>
+      <div><dt>Mail</dt><dd><a href="mailto:membrillomdp@gmail.com">membrillomdp@gmail.com</a></dd></div>
+      <div><dt>WhatsApp</dt><dd><a href="https://wa.me/5492233027838">+54 2233027838</a></dd></div>
+    </dl>
+  </footer>
+</div>
+
+<style>
+.lamp .p-base { fill: var(--base); transition: fill .4s ease; }
+.lamp .p-shade { fill: var(--pantalla); transition: fill .4s ease; }
+.lamp .p-luz { fill: var(--luz); transition: fill .4s ease; }
+.lamp .stop-luz { stop-color: var(--luz); transition: stop-color .4s ease; }
+.lamp .glow { opacity: 0; transition: opacity .4s ease; }
+.lamp.on .glow { opacity: 1; }
+.lamp .bulb-on { opacity: 0; transition: opacity .4s ease; }
+.lamp.on .bulb-on { opacity: .9; }
+</style>
+
+<style>
+/* ficha de producto y zoom */
+body.bloqueado { overflow: hidden; }
+.modal, .zoom { position: fixed; inset: 0; z-index: 50; }
+.modal[hidden], .zoom[hidden] { display: none; }
+.modal { background: rgba(20,20,20,.55); overflow-y: auto; overscroll-behavior: contain; }
+.modal-panel { background: var(--blanco); width: 100%; max-width: 1000px; margin: 0 auto; min-height: 100%; display: grid; grid-template-columns: 1fr; align-content: start; }
+.modal-barra { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--linea); position: sticky; top: 0; background: var(--blanco); z-index: 3; }
+.modal-barra b { font-size: 20px; letter-spacing: -.04em; }
+.galeria { position: relative; border-bottom: 1px solid var(--linea); }
+.carril { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; aspect-ratio: 1 / 1; background: var(--papel); scrollbar-width: none; overscroll-behavior-x: contain; }
+.carril::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; border: 0; padding: 0; background: none; cursor: zoom-in; display: grid; place-items: center; }
+.slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.slide svg { width: 40%; --acc: var(--membrillo); }
+.nav { position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; display: grid; place-items: center; background: var(--blanco); border: 1px solid var(--tinta); color: var(--tinta); cursor: pointer; padding: 0; }
+.nav:hover { background: var(--membrillo); }
+.nav.prev { left: 10px; } .nav.next { right: 10px; }
+.nav[hidden], .contador[hidden], .personalizar[hidden] { display: none; }
+.contador { position: absolute; left: 10px; top: 10px; background: var(--blanco); border: 1px solid var(--tinta); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 2px 8px; }
+.pista { position: absolute; right: 10px; bottom: 10px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,255,255,.92); padding: 2px 8px; pointer-events: none; }
+.galeria:has(.mini:not(:empty)) .pista { bottom: 78px; }
+.mini { display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: var(--blanco); }
+.mini:empty { display: none; }
+.mini button { flex: none; width: 56px; height: 56px; padding: 0; border: 1px solid var(--linea); background: var(--papel); cursor: pointer; opacity: .6; }
+.mini button[aria-current="true"] { border: 2px solid var(--tinta); opacity: 1; }
+.mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ficha { padding: 22px 20px 30px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.ficha .cat { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
+.ficha h2 { font-size: clamp(30px, 6vw, 44px); }
+.ficha .precio-g { font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.ficha .desc { color: #4a4845; max-width: 40ch; }
+.ficha .puntos i { width: 18px; height: 18px; }
+.ficha .btn { margin-top: 8px; }
+
+/* calendario perpetuo */
+.personalizar { width: 100%; display: grid; gap: 14px; border-top: 1px solid var(--linea); padding-top: 16px; }
+.cal { --caja: #E8571A; --num: #F59CC2; container-type: inline-size; position: relative; width: min(100%, 340px); aspect-ratio: 2 / 1; background: var(--caja); border-radius: 9% / 18%; padding: 8% 9%; display: grid; grid-template-columns: 1fr 1fr; gap: 7%; box-shadow: inset 0 -6px 0 rgba(0,0,0,.14); transition: background .35s; margin-inline: 14px; }
+.cal::before, .cal::after { content: ""; position: absolute; top: 28%; width: 6%; height: 44%; background: var(--caja); border-radius: 30%; box-shadow: inset 0 0 0 100px rgba(0,0,0,.12); transition: background .35s; }
+.cal::before { left: -4%; } .cal::after { right: -4%; }
+.pn { position: relative; perspective: 700px; }
+.pn::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: rgba(0,0,0,.55); z-index: 6; }
+.pn .h { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: color-mix(in srgb, var(--caja) 90%, #000); backface-visibility: hidden; transition: background .35s; }
+.pn .u, .pn .fu { top: 0; border-radius: 9% 9% 0 0 / 16% 16% 0 0; }
+.pn .l, .pn .fl { bottom: 0; border-radius: 0 0 9% 9% / 0 0 16% 16%; }
+.pn .h span { position: absolute; left: 0; right: 0; height: 200%; display: grid; place-items: center; color: var(--num); font-weight: 700; font-size: 17cqw; letter-spacing: -.04em; line-height: 1; transition: color .35s; }
+.pn .u span, .pn .fu span { top: 0; }
+.pn .l span, .pn .fl span { top: -100%; }
+.pn .fu { transform-origin: 50% 100%; z-index: 4; visibility: hidden; }
+.pn .fl { transform-origin: 50% 0; z-index: 4; visibility: hidden; transform: rotateX(90deg); }
+.pn.girando .fu { visibility: visible; animation: caerArriba .3s ease-in forwards; }
+.pn.girando .fl { visibility: visible; animation: caerAbajo .3s .3s ease-out both; }
+@keyframes caerArriba { from { transform: rotateX(0); } to { transform: rotateX(-90deg); } }
+@keyframes caerAbajo { from { transform: rotateX(90deg); } to { transform: rotateX(0); } }
+@media (min-width: 720px) {
+  .modal { padding: 28px 16px; }
+  .modal-panel { min-height: 0; grid-template-columns: 1.25fr 1fr; }
+  .modal-barra { grid-column: 1 / -1; position: static; }
+  .galeria { border-bottom: 0; border-right: 1px solid var(--linea); }
+  .ficha { padding: 32px 28px; }
+}
+/* zoom */
+.zoom { background: #101010; color: #fff; touch-action: none; }
+.zoom-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; user-select: none; cursor: zoom-in; }
+.zoom-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center; will-change: transform; pointer-events: none; -webkit-user-drag: none; }
+.zbar { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px; pointer-events: none; }
+.zbar > * { pointer-events: auto; }
+#zContador { font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.zbtn, .znav { background: rgba(0,0,0,.6); color: #fff; border: 1px solid rgba(255,255,255,.6); min-width: 44px; height: 44px; padding: 0 14px; font-family: inherit; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; display: grid; place-items: center; }
+.zbtn:hover, .znav:hover { background: #fff; color: #111; }
+.znav { position: absolute; top: calc(50% - 22px); padding: 0; }
+.znav[hidden] { display: none; }
+.zprev { left: 10px; } .znext { right: 10px; }
+.zpie { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: 8px; padding: 14px; pointer-events: none; }
+.zpie > * { pointer-events: auto; }
+.zpie .zbtn { font-size: 22px; padding: 0; width: 44px; }
+.zpista { font-size: 11px; letter-spacing: .06em; opacity: .75; pointer-events: none !important; margin-left: 8px; }
+@media (max-width: 480px) { .zpista { display: none; } }
+</style>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitulo">
+  <div class="modal-panel">
+    <div class="modal-barra"><b>Membrillo.</b><button class="btn alt sm" id="mCerrar" type="button">Cerrar</button></div>
+    <div class="galeria">
+      <div class="carril" id="mCarril" aria-label="Fotos del producto"></div>
+      <button class="nav prev" id="mPrev" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      <button class="nav next" id="mNext" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+      <span class="contador" id="mContador"></span>
+      <span class="pista" id="mPista">Tocá la foto para ampliar</span>
+      <div class="mini" id="mMini"></div>
+    </div>
+    <div class="ficha">
+      <span class="cat" id="mCat"></span>
+      <h2 id="mTitulo"></h2>
+      <p class="precio-g" id="mPrecio"></p>
+      <p class="desc" id="mDesc"></p>
+      <div class="puntos" id="mColores"></div>
+      <div class="personalizar" id="mPers" hidden>
+        <p class="eyebrow">Personalizable</p>
+        <div class="cal" id="cal" aria-label="Vista previa del calendario con tus colores" role="img">
+          <div class="pn" id="calMes"></div>
+          <div class="pn" id="calDia"></div>
+        </div>
+        <button class="btn alt sm" id="calGirar" type="button">Girar un día</button>
+        <div class="grupo"><div class="cab"><h3>Caja</h3><span class="elegido" id="n-caja"></span></div><div class="swatches" id="sw-caja"></div></div>
+        <div class="grupo"><div class="cab"><h3>Números</h3><span class="elegido" id="n-num"></span></div><div class="swatches" id="sw-num"></div></div>
+      </div>
+      <a class="btn" id="mPedir" href="https://wa.me/">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<div class="zoom" id="zoom" hidden role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <div class="zoom-stage" id="zStage"><img id="zImg" alt="" draggable="false"></div>
+  <div class="zbar"><span id="zContador"></span><button class="zbtn" id="zCerrar" type="button">Cerrar</button></div>
+  <button class="znav zprev" id="zPrev" type="button" aria-label="Foto anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+  <button class="znav znext" id="zNext" type="button" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+  <div class="zpie"><button class="zbtn" id="zMenos" type="button" aria-label="Alejar">&minus;</button><button class="zbtn" id="zMas" type="button" aria-label="Acercar">+</button><span class="zpista">Pellizcá o tocá dos veces para hacer zoom</span></div>
+</div>
+
+<script>
+/* ====== Cosas para editar ====== */
+const WHATSAPP = "5492233027838"; // Número con código de país (54 9 + característica + número), sin + ni espacios.
+const PALETA = [
+  { n: "Azul", h: "#1F5FD1" }, { n: "Naranja", h: "#F07A1A" }, { n: "Rojo", h: "#D8261C" },
+  { n: "Rosa pastel", h: "#F7B8CF" }, { n: "Verde oscuro", h: "#1F6B45" }, { n: "Verde claro flúor", h: "#8CF04A" },
+  { n: "Negro", h: "#1A1A1A" }, { n: "Blanco", h: "#FFFFFF" }, { n: "Gris", h: "#9A9A9A" },
+  { n: "Violeta pastel", h: "#C7B6F2" }, { n: "Celeste pastel", h: "#A9DCF5" }
+];
+const TODOS = PALETA.map(c => c.h);
+const PRECIOS = { "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
+
+const APARTADOS = [
+  { id: "todo", nombre: "Todo" },
+  { id: "lamparas", nombre: "Lámparas" },
+  { id: "lectores", nombre: "Lectores" },
+  { id: "cocina", nombre: "Cocina" },
+  { id: "escritorio", nombre: "Escritorio" },
+  { id: "relojes", nombre: "Relojes" },
+  { id: "decoracion", nombre: "Decoración" },
+  { id: "llaveros", nombre: "Llaveros" },
+  { id: "regalos", nombre: "Con logo" }
+];
+
+// f = foto (carpeta img/). p = encuadre de la foto. col = colores disponibles. Sin foto, se muestra un dibujito.
+const PRODUCTOS = [
+  // Acá van los productos. Ejemplo:
+  // { n: "Nombre", c: "lectores", d: "Descripción corta", i: "cookie", f: "img/foto.jpg", col: TODOS },
+  { n: "Sodita", c: "llaveros", d: "Llavero con forma de sifón de soda. Viene en varios colores.", i: "keychain", f: "img/llavero-sodita.jpg", p: "50% 68%", col: TODOS },
+  { n: "Soporte Curvy", c: "escritorio", d: "Soporte vertical con forma de ola para guardar la notebook parada y ahorrar lugar en el escritorio.", i: "clip", f: "img/soporte-ola-compu.jpg", p: "50% 65%", col: TODOS },
+  { n: "Soporte Ola celular", c: "escritorio", d: "Soporte de ola para apoyar el celular o la tablet con buen ángulo.", i: "clip", f: "img/soporte-ola-celular.jpg", p: "50% 55%", col: TODOS },
+  { n: "Soporte Ola de mar", c: "escritorio", d: "Doble soporte ondulado que eleva la notebook para trabajar más cómoda y con aire abajo.", i: "clip", f: "img/soporte-ola-de-mar.jpg", p: "50% 70%", col: TODOS },
+  { n: "Osito de goma", c: "llaveros", d: "Llavero con forma de ositos de goma. Viene en varios colores.", i: "keychain", f: "img/llavero-ositos.jpg", p: "50% 50%", col: TODOS },
+  { n: "Faro", c: "llaveros", d: "Llavero con forma de faro, rojo y blanco con la luz amarilla.", i: "keychain", f: "img/llavero-faro.jpg", p: "50% 55%", col: TODOS },
+  { n: "Lámpara Dreamy", c: "lamparas", d: "Un personaje sentado que sostiene la pantalla. Luz suave para la mesa de luz.", i: "lamp", fotos: ["img/lampara-dreamy.jpg", "img/lampara-relax.jpg"], p: "50% 62%", col: TODOS },
+  { n: "Onigiri maker", c: "cocina", d: "Molde para armar onigiris triangulares, parejos y rápido.", i: "onigiri", f: "img/onigiri-maker.jpg", p: "50% 45%", col: TODOS },
+  { n: "Calendario perpetuo", c: "relojes", d: "Los números giran a mano para cambiar el día y el mes. Elegís el color de la caja y de los números.", i: "clip", f: "img/calendario-perpetuo.jpg", col: TODOS, personalizable: "calendario" }
+];
+
+/* ====== Dibujitos (para productos sin foto) ====== */
+const I = "#141414", A = "var(--acc)", W = "#fff";
+const ICONOS = {
+  onigiri: `<path d="M50 12c6 0 10 4 16 17l17 40c3 9-2 17-11 17H28c-9 0-14-8-11-17l17-40c6-13 10-17 16-17z" fill="${W}" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><path d="M36 64h28v22H33z" fill="${I}"/><circle cx="42" cy="46" r="3" fill="${I}"/><circle cx="58" cy="46" r="3" fill="${I}"/><path d="M46 53q4 4 8 0" fill="none" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`,
+  maki: `<circle cx="50" cy="50" r="38" fill="${I}"/><circle cx="50" cy="50" r="29" fill="${W}"/><circle cx="50" cy="50" r="15" fill="${A}" stroke="${I}" stroke-width="3"/><circle cx="50" cy="50" r="5" fill="${W}"/>`,
+  spoon: `<path d="M12 70q38 26 76 0l-4 12q-34 20-68 0z" fill="${I}"/><g transform="rotate(-38 50 46)"><ellipse cx="50" cy="26" rx="15" ry="20" fill="${W}" stroke="${I}" stroke-width="3"/><rect x="45" y="42" width="10" height="42" rx="5" fill="${W}" stroke="${I}" stroke-width="3"/></g>`,
+  sponge: `<rect x="14" y="36" width="72" height="40" rx="12" fill="${A}" stroke="${I}" stroke-width="3"/><circle cx="34" cy="62" r="4" fill="${I}" opacity=".5"/><circle cx="52" cy="58" r="5" fill="${I}" opacity=".5"/><circle cx="68" cy="64" r="3.5" fill="${I}" opacity=".5"/><path d="M30 36V22q0-8 8-8h24q8 0 8 8v14" fill="none" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`,
+  yolk: `<path d="M50 18c18 0 38 10 38 32S68 84 46 82C24 80 12 66 14 48c2-18 20-30 36-30z" fill="${W}" stroke="${I}" stroke-width="3"/><circle cx="50" cy="50" r="17" fill="${A}" stroke="${I}" stroke-width="3"/>`,
+  eggs: `<rect x="10" y="64" width="80" height="16" rx="8" fill="${I}"/><ellipse cx="28" cy="48" rx="13" ry="17" fill="${W}" stroke="${I}" stroke-width="3"/><ellipse cx="50" cy="44" rx="13" ry="17" fill="${A}" stroke="${I}" stroke-width="3"/><ellipse cx="72" cy="48" rx="13" ry="17" fill="${W}" stroke="${I}" stroke-width="3"/>`,
+  cookie: `<circle cx="50" cy="50" r="34" fill="${W}" stroke="${I}" stroke-width="3"/><circle cx="38" cy="38" r="4" fill="${I}"/><circle cx="62" cy="36" r="3.5" fill="${I}"/><circle cx="62" cy="62" r="4" fill="${I}"/><circle cx="36" cy="62" r="3" fill="${I}"/><circle cx="48" cy="52" r="2.5" fill="${A}"/>`,
+  raviol: `<rect x="14" y="30" width="72" height="56" rx="10" fill="${W}" stroke="${I}" stroke-width="3"/><rect x="21" y="37" width="58" height="42" rx="6" fill="none" stroke="${A}" stroke-width="3" stroke-dasharray="3 6" stroke-linecap="round"/><g transform="rotate(-12 50 24)"><rect x="40" y="2" width="8" height="34" rx="4" fill="${I}"/><rect x="54" y="6" width="8" height="30" rx="4" fill="${A}" stroke="${I}" stroke-width="2.5"/></g>`,
+  clip: `<rect x="16" y="32" width="68" height="36" rx="18" fill="${W}" stroke="${I}" stroke-width="3"/><rect x="30" y="44" width="40" height="12" rx="6" fill="${I}"/><circle cx="32" cy="50" r="7" fill="${A}" stroke="${I}" stroke-width="3"/>`,
+  sticks: `<path d="M24 12l44 70" stroke="${I}" stroke-width="9" stroke-linecap="round"/><path d="M24 12l44 70" stroke="${W}" stroke-width="5" stroke-linecap="round"/><path d="M40 8l44 70" stroke="${I}" stroke-width="9" stroke-linecap="round"/><path d="M40 8l44 70" stroke="${W}" stroke-width="5" stroke-linecap="round"/><rect x="38" y="64" width="40" height="22" rx="11" fill="${A}" stroke="${I}" stroke-width="3"/>`,
+  coaster: `<circle cx="42" cy="44" r="32" fill="${A}" stroke="${I}" stroke-width="3"/><circle cx="56" cy="56" r="32" fill="${W}" stroke="${I}" stroke-width="3"/><circle cx="56" cy="56" r="14" fill="none" stroke="${I}" stroke-width="3"/>`,
+  keychain: `<circle cx="50" cy="20" r="13" fill="none" stroke="${I}" stroke-width="4"/><path d="M50 33v10" stroke="${I}" stroke-width="4"/><rect x="24" y="42" width="52" height="46" rx="12" fill="${W}" stroke="${I}" stroke-width="3"/><circle cx="50" cy="58" r="6" fill="${A}" stroke="${I}" stroke-width="2.5"/><path d="M36 76h28" stroke="${I}" stroke-width="4" stroke-linecap="round"/>`,
+  mate: `<path d="M24 34h52c4 24-6 50-26 52C30 84 20 58 24 34z" fill="${W}" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><ellipse cx="50" cy="34" rx="26" ry="7" fill="${I}"/><path d="M58 34l16-24" stroke="${I}" stroke-width="4" stroke-linecap="round"/><rect x="36" y="56" width="28" height="14" rx="7" fill="${A}" stroke="${I}" stroke-width="2.5"/>`,
+  lamp: `<path d="M30 52L38 20q12-6 24 0l8 32q-20 6-40 0z" fill="${A}" stroke="${I}" stroke-width="3" stroke-linejoin="round"/><rect x="45" y="52" width="10" height="26" rx="4" fill="${W}" stroke="${I}" stroke-width="3"/><path d="M28 90q0-14 22-16q22 2 22 16z" fill="${W}" stroke="${I}" stroke-width="3" stroke-linejoin="round"/>`
+};
+
+/* ====== WhatsApp ====== */
+function wa(texto) {
+  const base = WHATSAPP ? `https://wa.me/${WHATSAPP}` : "https://wa.me/";
+  return `${base}?text=${encodeURIComponent(texto)}`;
+}
+
+/* ====== Catálogo ====== */
+const grid = document.getElementById("grid");
+const tabs = document.getElementById("tabs");
+const tituloSec = document.getElementById("tituloSec");
+const cuenta = document.getElementById("cuenta");
+
+function fotosDe(p) { return p.fotos && p.fotos.length ? p.fotos : (p.f ? [p.f] : []); }
+
+grid.innerHTML = PRODUCTOS.map((p, k) => {
+  const precio = PRECIOS[p.n] || "Consultar precio";
+  const apartado = APARTADOS.find(a => a.id === p.c).nombre;
+  const fs = fotosDe(p);
+  const mas = fs.length > 1 ? `<span class="mas">${fs.length} fotos</span>` : "";
+  const visual = fs.length
+    ? `<img src="${fs[0]}" alt="${p.n}" loading="lazy"${p.p ? ` style="--pos:${p.p}"` : ""}>`
+    : `<svg viewBox="0 0 100 100" aria-hidden="true">${ICONOS[p.i]}</svg>`;
+  const puntos = p.libre ? `<span class="libre">Color libre</span>` : p.col ? `<div class="puntos" aria-label="Colores">${p.col.slice(0, 2).map(c => `<i style="--c:${c}"></i>`).join("")}${p.col.length > 2 ? `<b class="mas">+${p.col.length - 2}</b>` : ""}</div>` : "";
+  const accion = p.custom
+    ? `<button class="accion" type="button" data-lampara>Armar la mía</button>`
+    : `<a class="accion" href="${wa("Hola! Quiero consultar por: " + p.n)}">Consultar</a>`;
+  return `<article class="card" data-c="${p.c}" data-k="${k}">
+    <button class="media" type="button" aria-label="Ver fotos de ${p.n}">${visual}${mas}</button>
+    <div class="info">
+      <span class="cat">${apartado}</span>
+      <div class="fila"><h3>${p.n}</h3><span class="precio${PRECIOS[p.n] ? "" : " sin"}">${precio}</span></div>
+      <p class="desc">${p.d}</p>
+      <div class="pie">${puntos}${accion}</div>
+    </div>
+  </article>`;
+}).join("");
+
+tabs.innerHTML = APARTADOS.map((a, k) =>
+  `<button class="tab" role="tab" type="button" data-id="${a.id}" aria-selected="${k === 0}">${a.nombre}</button>`
+).join("");
+
+function filtrar(id) {
+  let n = 0;
+  grid.querySelectorAll(".card").forEach(c => {
+    const ver = id === "todo" || c.dataset.c === id;
+    c.hidden = !ver;
+    if (ver) n++;
+  });
+  const vacio = document.getElementById("vacio");
+  if (vacio) vacio.remove();
+  const conSeccion = id === "lamparas" || id === "regalos";
+  document.getElementById("lampara").hidden = id !== "lamparas";
+  document.getElementById("regalos").hidden = id !== "regalos";
+  if (n === 0 && !conSeccion) grid.insertAdjacentHTML("beforeend", `<p class="vacio" id="vacio">Estamos cargando esta sección. Muy pronto vas a ver los productos acá.</p>`);
+  tabs.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
+  tituloSec.textContent = APARTADOS.find(a => a.id === id).nombre;
+  cuenta.textContent = n === 0 ? "" : n + (n === 1 ? " producto" : " productos");
+}
+tabs.addEventListener("click", e => {
+  const b = e.target.closest(".tab");
+  if (b) filtrar(b.dataset.id);
+});
+filtrar("todo");
+
+grid.addEventListener("click", e => {
+  if (e.target.closest("[data-lampara]")) { filtrar("lamparas"); document.getElementById("lampara").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  if (e.target.closest("a")) return;
+  const card = e.target.closest(".card");
+  if (card) abrirFicha(+card.dataset.k, card.querySelector(".media"));
+});
+document.getElementById("pedirLogo").href = wa("Hola! Quiero un presupuesto de regalos con logo (llaveros / mates).");
+
+/* ====== Ficha de producto y zoom ====== */
+const $ = id => document.getElementById(id);
+const modal = $("modal"), carril = $("mCarril"), mini = $("mMini"), contador = $("mContador");
+const btnPrev = $("mPrev"), btnNext = $("mNext");
+let ficha = null, fotoIdx = 0, abridor = null;
+
+function marcar(i) {
+  fotoIdx = i;
+  contador.textContent = `${i + 1} / ${ficha.fs.length}`;
+  mini.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", j === i));
+}
+function irA(i, suave) {
+  const n = ficha.fs.length;
+  i = Math.max(0, Math.min(n - 1, i));
+  carril.scrollTo({ left: i * carril.clientWidth, behavior: suave ? "smooth" : "auto" });
+  marcar(i);
+}
+function abrirFicha(k, desde) {
+  const p = PRODUCTOS[k], fs = fotosDe(p);
+  ficha = { p, fs };
+  abridor = desde || null;
+  $("mCat").textContent = APARTADOS.find(a => a.id === p.c).nombre;
+  $("mTitulo").textContent = p.n;
+  $("mPrecio").textContent = PRECIOS[p.n] || "Consultar precio";
+  $("mDesc").textContent = p.d;
+  $("mColores").innerHTML = p.libre ? `<span class="libre">Lo hacemos en el color que quieras</span>` : p.col ? p.col.map(c => { const q = PALETA.find(x => x.h === c); return `<i style="--c:${c}"${q ? ` title="${q.n}"` : ""}></i>`; }).join("") : "";
+  const pers = p.personalizable === "calendario";
+  $("mPers").hidden = !pers;
+  if (pers) { iniciarCal(); pintarCal(); } else $("mPedir").href = wa("Hola! Quiero consultar por: " + p.n);
+  carril.innerHTML = fs.length
+    ? fs.map((src, i) => `<button class="slide" type="button" data-i="${i}" aria-label="Ampliar foto ${i + 1} de ${fs.length}"><img src="${src}" alt="${p.n}, foto ${i + 1}"></button>`).join("")
+    : `<div class="slide"><svg viewBox="0 0 100 100" aria-hidden="true">${ICONOS[p.i]}</svg></div>`;
+  mini.innerHTML = fs.length > 1 ? fs.map((src, i) => `<button type="button" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src}" alt=""></button>`).join("") : "";
+  btnPrev.hidden = btnNext.hidden = contador.hidden = fs.length < 2;
+  $("mPista").hidden = fs.length === 0;
+  modal.hidden = false;
+  document.body.classList.add("bloqueado");
+  modal.scrollTop = 0;
+  if (fs.length) irA(0, false);
+  $("mCerrar").focus();
+}
+function cerrarFicha() {
+  modal.hidden = true;
+  document.body.classList.remove("bloqueado");
+  if (abridor) abridor.focus();
+}
+carril.addEventListener("scroll", () => {
+  if (!ficha || !ficha.fs.length) return;
+  const i = Math.round(carril.scrollLeft / carril.clientWidth);
+  if (i !== fotoIdx && i >= 0 && i < ficha.fs.length) marcar(i);
+});
+carril.addEventListener("click", e => {
+  const b = e.target.closest(".slide[data-i]");
+  if (b) abrirZoom(+b.dataset.i);
+});
+mini.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) irA(+b.dataset.i, true);
+});
+btnPrev.addEventListener("click", () => irA(fotoIdx - 1, true));
+btnNext.addEventListener("click", () => irA(fotoIdx + 1, true));
+$("mCerrar").addEventListener("click", cerrarFicha);
+modal.addEventListener("click", e => { if (e.target === modal) cerrarFicha(); });
+
+/* zoom: pellizco, rueda, doble toque y arrastre */
+const zoomEl = $("zoom"), zStage = $("zStage"), zImg = $("zImg");
+let zi = 0, Z = { s: 1, x: 0, y: 0 };
+
+function limitar() {
+  const cw = zStage.clientWidth, ch = zStage.clientHeight;
+  const mx = Math.max(0, (zImg.offsetWidth * Z.s - cw) / 2);
+  const my = Math.max(0, (zImg.offsetHeight * Z.s - ch) / 2);
+  Z.x = Math.min(mx, Math.max(-mx, Z.x));
+  Z.y = Math.min(my, Math.max(-my, Z.y));
+}
+function aplicar() {
+  limitar();
+  zImg.style.transform = `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`;
+  zStage.style.cursor = Z.s > 1 ? "grab" : "zoom-in";
+}
+function zoomEn(cx, cy, s1) {
+  s1 = Math.min(5, Math.max(1, s1));
+  const r = zStage.getBoundingClientRect();
+  const px = cx - (r.left + r.width / 2), py = cy - (r.top + r.height / 2);
+  const k = s1 / Z.s;
+  Z.x = px - (px - Z.x) * k;
+  Z.y = py - (py - Z.y) * k;
+  Z.s = s1;
+  if (Z.s === 1) { Z.x = 0; Z.y = 0; }
+  aplicar();
+}
+function centro() { const r = zStage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function mostrarZ(i) {
+  const fs = ficha.fs, n = fs.length;
+  zi = (i + n) % n;
+  zImg.src = fs[zi];
+  zImg.alt = `${ficha.p.n}, foto ${zi + 1}`;
+  Z = { s: 1, x: 0, y: 0 };
+  aplicar();
+  $("zContador").textContent = n > 1 ? `${zi + 1} / ${n}` : "";
+  $("zPrev").hidden = $("zNext").hidden = n < 2;
+}
+function abrirZoom(i) { zoomEl.hidden = false; mostrarZ(i); $("zCerrar").focus(); }
+function cerrarZoom() {
+  zoomEl.hidden = true;
+  irA(zi, false);
+  $("mCerrar").focus();
+}
+$("zCerrar").addEventListener("click", cerrarZoom);
+$("zPrev").addEventListener("click", () => mostrarZ(zi - 1));
+$("zNext").addEventListener("click", () => mostrarZ(zi + 1));
+$("zMas").addEventListener("click", () => { const [x, y] = centro(); zoomEn(x, y, Z.s * 1.6); });
+$("zMenos").addEventListener("click", () => { const [x, y] = centro(); zoomEn(x, y, Z.s / 1.6); });
+zImg.addEventListener("load", aplicar);
+window.addEventListener("resize", () => { if (!zoomEl.hidden) aplicar(); });
+
+const ptrs = new Map();
+let pinch = null, toque = null, ultimoTap = 0;
+zStage.addEventListener("pointerdown", e => {
+  zStage.setPointerCapture(e.pointerId);
+  ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()];
+    pinch = Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  toque = { x: e.clientX, y: e.clientY, t: Date.now(), mov: 0 };
+});
+zStage.addEventListener("pointermove", e => {
+  const prev = ptrs.get(e.pointerId);
+  if (!prev) return;
+  const cur = { x: e.clientX, y: e.clientY };
+  if (toque) toque.mov = Math.max(toque.mov, Math.hypot(cur.x - toque.x, cur.y - toque.y));
+  if (ptrs.size === 2 && pinch) {
+    ptrs.set(e.pointerId, cur);
+    const [a, b] = [...ptrs.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    zoomEn((a.x + b.x) / 2, (a.y + b.y) / 2, Z.s * d / pinch);
+    pinch = d;
+  } else if (ptrs.size === 1 && Z.s > 1) {
+    Z.x += cur.x - prev.x;
+    Z.y += cur.y - prev.y;
+    ptrs.set(e.pointerId, cur);
+    aplicar();
+  } else {
+    ptrs.set(e.pointerId, cur);
+  }
+});
+function soltar(e) {
+  ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch = null;
+  if (e.type === "pointerup" && toque && ptrs.size === 0 && toque.mov < 8 && Date.now() - toque.t < 350) {
+    const ahora = Date.now();
+    if (ahora - ultimoTap < 320) {
+      zoomEn(e.clientX, e.clientY, Z.s > 1 ? 1 : 2.5);
+      ultimoTap = 0;
+    } else {
+      ultimoTap = ahora;
+      const r = zImg.getBoundingClientRect();
+      const sobreFoto = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (Z.s === 1 && !sobreFoto) cerrarZoom();
+    }
+  }
+  if (ptrs.size === 0) toque = null;
+}
+zStage.addEventListener("pointerup", soltar);
+zStage.addEventListener("pointercancel", soltar);
+zStage.addEventListener("wheel", e => {
+  e.preventDefault();
+  zoomEn(e.clientX, e.clientY, Z.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15));
+}, { passive: false });
+
+document.addEventListener("keydown", e => {
+  if (!zoomEl.hidden) {
+    if (e.key === "Escape") cerrarZoom();
+    else if (e.key === "ArrowLeft") mostrarZ(zi - 1);
+    else if (e.key === "ArrowRight") mostrarZ(zi + 1);
+    else if (e.key === "+" || e.key === "=") { const [x, y] = centro(); zoomEn(x, y, Z.s * 1.6); }
+    else if (e.key === "-") { const [x, y] = centro(); zoomEn(x, y, Z.s / 1.6); }
+  } else if (!modal.hidden) {
+    if (e.key === "Escape") cerrarFicha();
+    else if (e.key === "ArrowLeft") irA(fotoIdx - 1, true);
+    else if (e.key === "ArrowRight") irA(fotoIdx + 1, true);
+  }
+});
+
+/* ====== Calendario perpetuo: colores y giro ====== */
+const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+const CAJAS = PALETA, NUMS = PALETA;
+const calEstado = { caja: 1, num: 3 };
+let calFecha = new Date(), calListo = false;
+const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function panelHTML(t) { return `<div class="h u"><span>${t}</span></div><div class="h l"><span>${t}</span></div><div class="h fu"><span>${t}</span></div><div class="h fl"><span>${t}</span></div>`; }
+function textoPanel(el) { return el.querySelector(".u span").textContent; }
+function ponerPanel(el, t) { el.querySelectorAll("span").forEach(x => x.textContent = t); }
+function girarPanel(el, nuevo) {
+  const viejo = textoPanel(el);
+  if (viejo === nuevo) return;
+  if (sinMovimiento.matches) { ponerPanel(el, nuevo); return; }
+  el.querySelector(".u span").textContent = nuevo;
+  el.querySelector(".fu span").textContent = viejo;
+  el.querySelector(".fl span").textContent = nuevo;
+  el.querySelector(".l span").textContent = viejo;
+  el.classList.remove("girando");
+  void el.offsetWidth;
+  el.classList.add("girando");
+  setTimeout(() => { el.querySelector(".l span").textContent = nuevo; el.classList.remove("girando"); }, 620);
+}
+function iniciarCal() {
+  if (calListo) return;
+  calListo = true;
+  $("calMes").innerHTML = panelHTML(MESES[calFecha.getMonth()]);
+  $("calDia").innerHTML = panelHTML(String(calFecha.getDate()));
+  const armar = (id, lista, clave) => {
+    const cont = $("sw-" + id);
+    cont.innerHTML = lista.map((c, i) => `<button class="sw" type="button" style="--c:${c.h}" data-i="${i}" aria-label="${c.n}" aria-pressed="false" title="${c.n}"></button>`).join("");
+    cont.addEventListener("click", e => {
+      const b = e.target.closest(".sw");
+      if (!b) return;
+      calEstado[clave] = +b.dataset.i;
+      pintarCal();
+    });
+  };
+  armar("caja", CAJAS, "caja");
+  armar("num", NUMS, "num");
+  $("calGirar").addEventListener("click", () => {
+    calFecha = new Date(calFecha.getFullYear(), calFecha.getMonth(), calFecha.getDate() + 1);
+    girarPanel($("calMes"), MESES[calFecha.getMonth()]);
+    girarPanel($("calDia"), String(calFecha.getDate()));
+  });
+}
+function pintarCal() {
+  const cal = $("cal");
+  cal.style.setProperty("--caja", CAJAS[calEstado.caja].h);
+  cal.style.setProperty("--num", NUMS[calEstado.num].h);
+  $("n-caja").textContent = CAJAS[calEstado.caja].n;
+  $("n-num").textContent = NUMS[calEstado.num].n;
+  document.querySelectorAll("#sw-caja .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === calEstado.caja));
+  document.querySelectorAll("#sw-num .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === calEstado.num));
+  $("mPedir").href = wa(`Hola! Quiero consultar por: ${ficha.p.n}. Caja ${CAJAS[calEstado.caja].n.toLowerCase()}, números ${NUMS[calEstado.num].n.toLowerCase()}.`);
+}
+
+/* ====== Configurador de lámpara ====== */
+const COLORES = PALETA;
+const LUCES = [
+  { n: "Cálida", h: "#FFD27A" },
+  { n: "Blanca", h: "#FFF8E6" },
+  { n: "Rosa", h: "#FF9EC4" },
+  { n: "Celeste", h: "#8ED8F8" },
+  { n: "Verde", h: "#9BF0BC" }
+];
+const estado = { base: 6, pantalla: 1, luz: 0 };
+const lamp = document.getElementById("lamp");
+const stage = document.getElementById("stage");
+const toggle = document.getElementById("toggle");
+
+function listaDe(k) { return k === "luz" ? LUCES : COLORES; }
+
+["base", "pantalla", "luz"].forEach(k => {
+  const cont = document.getElementById("sw-" + k);
+  cont.innerHTML = listaDe(k).map((c, i) =>
+    `<button class="sw" type="button" style="--c:${c.h}" data-i="${i}" aria-label="${c.n}" aria-pressed="false" title="${c.n}"></button>`
+  ).join("");
+  cont.addEventListener("click", e => {
+    const b = e.target.closest(".sw");
+    if (!b) return;
+    estado[k] = +b.dataset.i;
+    pintar();
+  });
+});
+
+function textoPedido() {
+  return `Hola! Quiero pedir una Lámpara Membrillo: base ${COLORES[estado.base].n}, pantalla ${COLORES[estado.pantalla].n}, luz ${LUCES[estado.luz].n}.`;
+}
+function pintar() {
+  lamp.style.setProperty("--base", COLORES[estado.base].h);
+  lamp.style.setProperty("--pantalla", COLORES[estado.pantalla].h);
+  lamp.style.setProperty("--luz", LUCES[estado.luz].h);
+  ["base", "pantalla", "luz"].forEach(k => {
+    document.getElementById("n-" + k).textContent = listaDe(k)[estado[k]].n;
+    document.querySelectorAll(`#sw-${k} .sw`).forEach((b, i) => b.setAttribute("aria-pressed", i === estado[k]));
+  });
+  document.getElementById("frase").textContent =
+    `Base ${COLORES[estado.base].n.toLowerCase()}, pantalla ${COLORES[estado.pantalla].n.toLowerCase()}, luz ${LUCES[estado.luz].n.toLowerCase()}.`;
+  document.getElementById("pedirLampara").href = wa(textoPedido());
+}
+
+toggle.addEventListener("click", () => {
+  const on = !lamp.classList.contains("on");
+  lamp.classList.toggle("on", on);
+  stage.classList.toggle("on", on);
+  toggle.textContent = on ? "Apagar luz" : "Prender luz";
+  toggle.setAttribute("aria-pressed", on);
+});
+
+document.getElementById("sorpresa").addEventListener("click", () => {
+  estado.base = Math.floor(Math.random() * COLORES.length);
+  do { estado.pantalla = Math.floor(Math.random() * COLORES.length); } while (estado.pantalla === estado.base);
+  estado.luz = Math.floor(Math.random() * LUCES.length);
+  pintar();
+});
+
+document.getElementById("copiar").addEventListener("click", async () => {
+  const msg = document.getElementById("msg");
+  try {
+    await navigator.clipboard.writeText(textoPedido());
+    msg.textContent = "Copiado. Pegalo en el chat.";
+  } catch (err) {
+    msg.textContent = textoPedido();
+  }
+});
+
+pintar();
+</script>
+</body>
+</html>
