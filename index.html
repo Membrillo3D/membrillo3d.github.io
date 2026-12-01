@@ -98,6 +98,10 @@ button { font-family: inherit; }
 .grupo .cab { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .grupo h3 { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--gris); }
 .grupo .elegido { font-size: 14px; font-weight: 600; }
+.tecla-vista { background: var(--papel); border: 1px solid var(--linea); padding: 8px; }
+.tecla-vista svg { display: block; width: min(100%, 300px); margin: 0 auto; --t1: #1F5FD1; --t2: #fff; }
+.tecla-vista svg * { transition: fill .3s, stroke .3s; }
+.medida { font-size: 13px; color: var(--gris); border-top: 1px solid var(--linea); padding-top: 14px; }
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .sw { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(0,0,0,.3); background: var(--c); cursor: pointer; padding: 0; transition: transform .12s; }
 .sw:hover { transform: scale(1.08); }
@@ -409,6 +413,13 @@ body.bloqueado { overflow: hidden; }
         <div class="grupo"><div class="cab"><h3>Caja y números</h3><span class="elegido" id="n-caja"></span></div><div class="swatches" id="sw-caja"></div></div>
         <div class="grupo"><div class="cab"><h3>Fondo de los números</h3><span class="elegido" id="n-num"></span></div><div class="swatches" id="sw-num"></div></div>
       </div>
+      <div class="personalizar" id="mTecla" hidden>
+        <p class="eyebrow">Personalizable</p>
+        <div class="tecla-vista"><svg id="tSvg" viewBox="0 0 240 240" role="img" aria-label="Vista previa de la tecla con tus colores"></svg></div>
+        <div class="grupo"><div class="cab"><h3>Color de la tecla</h3><span class="elegido" id="n-t1"></span></div><div class="swatches" id="sw-t1"></div></div>
+        <div class="grupo" id="g-t2"><div class="cab"><h3 id="h-t2">Detalle</h3><span class="elegido" id="n-t2"></span></div><div class="swatches" id="sw-t2"></div></div>
+        <p class="medida">¿Tu tecla tiene otra medida? Pasanos las medidas exactas y la hacemos igual.</p>
+      </div>
       <a class="btn" id="mPedir" href="https://wa.me/">Consultar por WhatsApp</a>
     </div>
   </div>
@@ -432,7 +443,7 @@ const PALETA = [
   { n: "Violeta pastel", h: "#C7B6F2" }, { n: "Celeste pastel", h: "#A9DCF5" }
 ];
 const TODOS = PALETA.map(c => c.h);
-const PRECIOS = { "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
+const PRECIOS = { "Matisse": "$7.500", "Pepa": "$7.500", "Azulejo": "$7.500", "Eco": "$7.500", "Merengue": "$7.500", "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
 
 const APARTADOS = [
   { id: "todo", nombre: "Todo" },
@@ -441,6 +452,7 @@ const APARTADOS = [
   { id: "cocina", nombre: "Cocina" },
   { id: "escritorio", nombre: "Escritorio" },
   { id: "relojes", nombre: "Relojes" },
+  { id: "teclas", nombre: "Teclas" },
   { id: "decoracion", nombre: "Decoración" },
   { id: "llaveros", nombre: "Llaveros" },
   { id: "regalos", nombre: "Con logo" }
@@ -450,6 +462,11 @@ const APARTADOS = [
 const PRODUCTOS = [
   // Acá van los productos. Ejemplo:
   // { n: "Nombre", c: "lectores", d: "Descripción corta", i: "cookie", f: "foto.jpg", col: TODOS },
+  { n: "Matisse", c: "teclas", d: "Cubretecla con manchas en relieve, inspirado en los recortes de Matisse. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-matisse.jpg", col: TODOS, personalizable: "tecla", tecla: "matisse" },
+  { n: "Pepa", c: "teclas", d: "Cubretecla de borde ondulado, redondito como una pepa. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-pepa.jpg", col: TODOS, personalizable: "tecla", tecla: "pepa" },
+  { n: "Azulejo", c: "teclas", d: "Cubretecla con textura de azulejos y juntas de otro color. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-azulejo.jpg", col: TODOS, personalizable: "tecla", tecla: "azulejo" },
+  { n: "Eco", c: "teclas", d: "Cubretecla con marcos escalonados que se repiten hacia afuera. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-eco.jpg", col: TODOS, personalizable: "tecla", tecla: "eco" },
+  { n: "Merengue", c: "teclas", d: "Cubretecla ondulado con una línea de otro color. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-merengue.jpg", col: TODOS, personalizable: "tecla", tecla: "merengue" },
   { n: "Sodita", c: "llaveros", d: "Llavero con forma de sifón de soda. Viene en varios colores.", i: "keychain", f: "llavero-sodita.jpg", p: "50% 68%", col: TODOS },
   { n: "Soporte Curvy", c: "escritorio", d: "Soporte vertical con forma de ola para guardar la notebook parada y ahorrar lugar en el escritorio.", i: "clip", f: "soporte-ola-compu.jpg", p: "50% 65%", col: TODOS },
   { n: "Soporte Ola celular", c: "escritorio", d: "Soporte de ola para apoyar el celular o la tablet con buen ángulo.", i: "clip", f: "soporte-ola-celular.jpg", p: "50% 55%", col: TODOS },
@@ -577,10 +594,13 @@ function abrirFicha(k, desde) {
   $("mTitulo").textContent = p.n;
   $("mPrecio").textContent = PRECIOS[p.n] || "Consultar precio";
   $("mDesc").textContent = p.d;
-  $("mColores").innerHTML = p.libre ? `<span class="libre">Lo hacemos en el color que quieras</span>` : p.col ? p.col.map(c => { const q = PALETA.find(x => x.h === c); return `<i style="--c:${c}"${q ? ` title="${q.n}"` : ""}></i>`; }).join("") : "";
-  const pers = p.personalizable === "calendario";
-  $("mPers").hidden = !pers;
-  if (pers) { iniciarCal(); pintarCal(); } else $("mPedir").href = wa("Hola! Quiero consultar por: " + p.n);
+  $("mColores").innerHTML = p.personalizable ? "" : p.libre ? `<span class="libre">Lo hacemos en el color que quieras</span>` : p.col ? p.col.map(c => { const q = PALETA.find(x => x.h === c); return `<i style="--c:${c}"${q ? ` title="${q.n}"` : ""}></i>`; }).join("") : "";
+  const tipo = p.personalizable;
+  $("mPers").hidden = tipo !== "calendario";
+  $("mTecla").hidden = tipo !== "tecla";
+  if (tipo === "calendario") { iniciarCal(); pintarCal(); }
+  else if (tipo === "tecla") { iniciarTecla(); abrirTecla(p.tecla); }
+  else $("mPedir").href = wa("Hola! Quiero consultar por: " + p.n);
   carril.innerHTML = fs.length
     ? fs.map((src, i) => `<button class="slide" type="button" data-i="${i}" aria-label="Ampliar foto ${i + 1} de ${fs.length}"><img src="${src}" alt="${p.n}, foto ${i + 1}"></button>`).join("")
     : `<div class="slide"><svg viewBox="0 0 100 100" aria-hidden="true">${ICONOS[p.i]}</svg></div>`;
@@ -792,6 +812,93 @@ function pintarCal() {
   document.querySelectorAll("#sw-caja .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === calEstado.caja));
   document.querySelectorAll("#sw-num .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === calEstado.num));
   $("mPedir").href = wa(`Hola! Quiero consultar por: ${ficha.p.n}. Caja y números ${CAJAS[calEstado.caja].n.toLowerCase()}, fondo de los números ${NUMS[calEstado.num].n.toLowerCase()}.`);
+}
+
+
+/* ====== Configurador de cubreteclas ====== */
+const tEstado = { t1: 0, t2: 7, clave: "matisse" };
+function ventanaTecla(v) {
+  const base = v ? [[92, 86, 56, 26], [92, 112, 56, 26], [92, 138, 56, 26]] : [[78, 101, 28, 38], [106, 101, 28, 38], [134, 101, 28, 38]];
+  const marco = v ? `<rect x="88" y="82" width="64" height="86" rx="3" fill="#d9d8d4"/>` : `<rect x="74" y="97" width="92" height="46" rx="3" fill="#d9d8d4"/>`;
+  return marco + base.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w - (v ? 0 : 0)}" height="${h}" rx="2" fill="#f5f4f1" stroke="#c9c8c3" stroke-width="1"/>`).join("") + (v ? `<circle cx="102" cy="125" r="2.2" fill="none" stroke="#b9b8b3"/>` : "");
+}
+function festones(x, y, w, h, r) {
+  let c = "";
+  for (let a = x + r; a <= x + w - r + .1; a += r * 1.6) c += `<circle cx="${a}" cy="${y}" r="${r}"/><circle cx="${a}" cy="${y + h}" r="${r}"/>`;
+  for (let b = y + r; b <= y + h - r + .1; b += r * 1.6) c += `<circle cx="${x}" cy="${b}" r="${r}"/><circle cx="${x + w}" cy="${b}" r="${r}"/>`;
+  return c;
+}
+function ondaRect(x, y, w, h, amp, wl) {
+  const pts = [];
+  const lado = (x0, y0, x1, y1) => {
+    const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(8, Math.round(L / 3));
+    for (let i = 0; i < n; i++) {
+      const t = i / n, nx = -(y1 - y0) / L, ny = (x1 - x0) / L, o = Math.sin(t * L / wl * 2 * Math.PI) * amp;
+      pts.push([x0 + (x1 - x0) * t + nx * o, y0 + (y1 - y0) * t + ny * o]);
+    }
+  };
+  lado(x, y, x + w, y); lado(x + w, y, x + w, y + h); lado(x + w, y + h, x, y + h); lado(x, y + h, x, y);
+  return "M" + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") + " Z";
+}
+const TECLAS = {
+  matisse: { v: true, def: [0, 7], detalle: "Color de las manchas", svg: () =>
+    `<rect x="48" y="28" width="144" height="184" rx="4" fill="var(--t1)"/>
+     <g fill="none" stroke="var(--t2)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M64 46 q22 10 42 -2 t34 4"/><path d="M150 48 l14 -8 M150 48 l6 14 M150 48 l16 8"/>
+      <path d="M60 76 q10 -6 14 -18 M60 76 q-4 10 4 16"/>
+      <path d="M62 118 q8 12 2 28"/><path d="M178 110 q-8 12 -2 28"/>
+      <path d="M62 184 q12 -10 26 -4 M76 180 l-6 -14 M82 176 l12 2"/>
+      <path d="M176 188 q-16 -8 -28 2 M166 184 l6 -14 M154 188 l-4 12"/>
+     </g>${ventanaTecla(true)}` },
+  pepa: { v: true, def: [1, 1], solo: true, svg: () =>
+    `<g fill="var(--t1)"><rect x="64" y="46" width="112" height="148"/>${festones(64, 46, 112, 148, 11)}</g>${ventanaTecla(true)}` },
+  azulejo: { v: true, def: [7, 1], detalle: "Color de las juntas", svg: () => {
+    let g = "";
+    for (let a = 56 + 21.3; a < 184; a += 21.3) g += `<line x1="${a}" y1="34" x2="${a}" y2="206"/>`;
+    for (let b = 34 + 21.5; b < 206; b += 21.5) g += `<line x1="56" y1="${b}" x2="184" y2="${b}"/>`;
+    return `<rect x="56" y="34" width="128" height="172" rx="12" fill="var(--t1)"/><g stroke="var(--t2)" stroke-width="1.8">${g}</g><rect x="84" y="76" width="72" height="92" rx="4" fill="var(--t1)"/>${ventanaTecla(true)}`;
+  } },
+  eco: { v: false, def: [4, 4], solo: true, svg: () =>
+    `<rect x="22" y="52" width="196" height="136" rx="6" fill="var(--t1)"/>
+     <g fill="none" stroke="rgba(0,0,0,.28)" stroke-width="2"><rect x="30" y="60" width="180" height="120" rx="4"/><rect x="38" y="68" width="164" height="104" rx="3"/><rect x="46" y="76" width="148" height="88" rx="3"/><rect x="54" y="84" width="132" height="72" rx="2"/></g>
+     <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2"><rect x="31" y="61" width="180" height="120" rx="4"/><rect x="39" y="69" width="164" height="104" rx="3"/><rect x="47" y="77" width="148" height="88" rx="3"/></g>${ventanaTecla(false)}` },
+  merengue: { v: false, def: [7, 1], detalle: "Color de la línea", svg: () =>
+    `<g fill="var(--t1)"><rect x="34" y="62" width="172" height="116"/>${festones(34, 62, 172, 116, 10)}</g>
+     <path d="${ondaRect(46, 74, 148, 92, 3.2, 20)}" fill="none" stroke="var(--t2)" stroke-width="3.4" stroke-linejoin="round"/>${ventanaTecla(false)}` }
+};
+let tListo = false;
+function iniciarTecla() {
+  if (tListo) return;
+  tListo = true;
+  ["t1", "t2"].forEach(id => {
+    const cont = $("sw-" + id);
+    cont.innerHTML = PALETA.map((c, i) => `<button class="sw" type="button" style="--c:${c.h}" data-i="${i}" aria-label="${c.n}" aria-pressed="false" title="${c.n}"></button>`).join("");
+    cont.addEventListener("click", e => {
+      const b = e.target.closest(".sw");
+      if (!b) return;
+      tEstado[id] = +b.dataset.i;
+      pintarTecla();
+    });
+  });
+}
+function abrirTecla(clave) {
+  const t = TECLAS[clave];
+  tEstado.clave = clave; tEstado.t1 = t.def[0]; tEstado.t2 = t.def[1];
+  $("tSvg").innerHTML = t.svg();
+  $("g-t2").hidden = !!t.solo;
+  $("h-t2").textContent = t.detalle || "Detalle";
+  pintarTecla();
+}
+function pintarTecla() {
+  const t = TECLAS[tEstado.clave], svg = $("tSvg");
+  svg.style.setProperty("--t1", PALETA[tEstado.t1].h);
+  svg.style.setProperty("--t2", PALETA[tEstado.t2].h);
+  $("n-t1").textContent = PALETA[tEstado.t1].n;
+  $("n-t2").textContent = PALETA[tEstado.t2].n;
+  document.querySelectorAll("#sw-t1 .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === tEstado.t1));
+  document.querySelectorAll("#sw-t2 .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === tEstado.t2));
+  const det = t.solo ? "" : `, ${(t.detalle || "detalle").toLowerCase()} ${PALETA[tEstado.t2].n.toLowerCase()}`;
+  $("mPedir").href = wa(`Hola! Quiero consultar por el cubretecla ${ficha.p.n}. Color ${PALETA[tEstado.t1].n.toLowerCase()}${det}. Las medidas de mi tecla son: `);
 }
 
 /* ====== Configurador de lámpara ====== */
