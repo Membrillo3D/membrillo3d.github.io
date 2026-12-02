@@ -56,6 +56,19 @@ button { font-family: inherit; }
 .cabecera h2 { font-size: clamp(30px, 6vw, 52px); }
 .cuenta { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); white-space: nowrap; }
 
+.vendidos .carrusel { position: relative; }
+.vendidos .grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-right: 0; margin-right: 0; -webkit-overflow-scrolling: touch; }
+.vendidos .grid::-webkit-scrollbar { display: none; }
+.vendidos .grid .card { flex: 0 0 46%; max-width: 260px; scroll-snap-align: start; margin-top: 0; border-top: 0; }
+.vendidos .desc, .vendidos .puntos, .vendidos .info .pie { display: none !important; }
+.vendidos .info { padding: 12px; }
+.vendidos .fila { flex-direction: column; gap: 2px; }
+.vendidos h3 { font-size: 15px; }
+.vendidos .cat { display: none; }
+.vendidos .precio.sin { flex-basis: auto; }
+.vendidos .flecha { display: none; position: absolute; top: 40%; width: 40px; height: 40px; border: 1px solid var(--tinta); background: var(--blanco); font-size: 18px; cursor: pointer; z-index: 2; }
+.vendidos .flecha.ant { left: 8px; } .vendidos .flecha.sig { right: 8px; }
+@media (min-width: 900px) { .vendidos .flecha { display: block; } .vendidos .grid .card { flex-basis: 30%; max-width: none; } }
 /* grilla de productos */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); margin-right: -1px; }
 .card { border-left: 1px solid var(--linea); border-top: 1px solid var(--linea); margin-top: -1px; display: flex; flex-direction: column; background: var(--blanco); }
@@ -85,7 +98,7 @@ button { font-family: inherit; }
 .vacio { grid-column: 1 / -1; padding: 40px 20px; font-weight: 500; color: var(--gris); border-left: 1px solid var(--linea); }
 
 /* configurador */
-.lab[hidden], .regalos[hidden] { display: none; }
+.lab[hidden], .regalos[hidden], #personalizados[hidden] { display: none; }
 .lab { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); display: grid; grid-template-columns: 1fr; }
 .stage { background: var(--papel); position: relative; display: grid; place-items: center; padding: 28px 10px 18px; transition: background .4s; }
 .stage.on { background: #f7f2e3; }
@@ -117,6 +130,13 @@ button { font-family: inherit; }
 .msg { font-size: 13px; color: var(--gris); min-height: 1.5em; }
 
 /* regalos con logo */
+.pedido { display: grid; gap: 12px; margin-top: 6px; max-width: 380px; }
+.pedido label { display: grid; gap: 6px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--gris); }
+.pedido input, .pedido select, .pedido textarea { font: inherit; font-size: 16px; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--tinta); padding: 12px; border: 1px solid var(--linea); border-radius: 0; background: var(--blanco); width: 100%; }
+.pedido input:focus, .pedido select:focus, .pedido textarea:focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
+.pedido textarea { resize: vertical; }
+.pedido .btn { justify-self: stretch; border: 0; cursor: pointer; font: inherit; }
+.pedido .nota { font-size: 13px; }
 .regalos { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--linea); }
 .regalos .texto { padding: 30px 20px; display: grid; gap: 14px; align-content: start; }
 .regalos h2 { font-size: clamp(32px, 6vw, 52px); }
@@ -193,6 +213,11 @@ button { font-family: inherit; }
     </div>
   </header>
 
+  <section class="vendidos" id="vendidos">
+    <div class="cabecera"><h2>Lo más vendido</h2></div>
+    <div class="carrusel"><button class="flecha ant" type="button" aria-label="Anterior" id="vAnt">←</button><div class="grid" id="destacados"></div><button class="flecha sig" type="button" aria-label="Siguiente" id="vSig">→</button></div>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="Apartados" id="tabs"></nav>
 
   <section id="catalogo">
@@ -268,14 +293,50 @@ button { font-family: inherit; }
     <div class="texto">
       <p class="eyebrow">Para empresas, eventos y clubes</p>
       <h2>Regalos con tu logo.</h2>
-      <p>Llaveros y mates con tu marca. Contanos la idea y la imprimimos.</p>
-      <a class="btn" id="pedirLogo" href="https://wa.me/">Pedir presupuesto</a>
+      <p>Llaveros, imanes, mates, servilleteros y más, con tu marca. Contanos la idea y la imprimimos.</p>
+      <form class="pedido" id="pedidoLogo">
+        <label>¿Qué querés?
+          <select id="lgProd"><option>Llaveros</option><option>Imanes</option><option>Mates</option><option>Servilleteros</option><option>Posavasos</option><option>Destapadores</option><option>Varios (los detallo en WhatsApp)</option><option>Otra idea</option></select>
+        </label>
+        <label>Cantidad
+          <input id="lgCant" type="number" min="1" inputmode="numeric" placeholder="Ej: 50">
+        </label>
+        <label>¿Para cuándo lo necesitás?
+          <input id="lgFecha" type="text" placeholder="Ej: antes del 20 de diciembre">
+        </label>
+        <a class="btn" id="lgEnviar" href="https://wa.me/" target="_blank" rel="noopener">Pedir presupuesto por WhatsApp</a>
+        <p class="nota">Se abre WhatsApp con tu pedido escrito. Ahí adjuntá tu logo: lo ideal es <b>SVG, PDF o AI</b>; si no, un <b>PNG</b> grande con fondo transparente.</p>
+      </form>
     </div>
     <div class="packs">
       <div class="pack"><b>25</b><span>Pack mini</span></div>
       <div class="pack"><b>50</b><span>Pack local</span></div>
       <div class="pack"><b>100</b><span>Pack marca</span></div>
       <div class="pack"><b>250+</b><span>Pack evento</span></div>
+    </div>
+  </section>
+
+  <section class="regalos" id="personalizados" hidden>
+    <div class="texto">
+      <p class="eyebrow">Hecho a tu medida</p>
+      <h2>Personalizados.</h2>
+      <p>Si lo podés imaginar, lo podemos imprimir. Contanos qué necesitás y te pasamos presupuesto.</p>
+      <form class="pedido" id="pedidoPers">
+        <label>¿Qué querés imprimir?
+          <textarea id="peIdea" rows="3" placeholder="Contanos la idea..."></textarea>
+        </label>
+        <label>Cantidad
+          <input id="peCant" type="number" min="1" inputmode="numeric" placeholder="Ej: 10">
+        </label>
+        <label>Medidas
+          <input id="peMed" type="text" placeholder="Ej: 5 x 8 cm (si no sabés, dejalo vacío)">
+        </label>
+        <label>¿Para cuándo lo necesitás?
+          <input id="peFecha" type="text" placeholder="Ej: antes del 20 de diciembre">
+        </label>
+        <a class="btn" id="peEnviar" href="https://wa.me/" target="_blank" rel="noopener">Pedir presupuesto por WhatsApp</a>
+        <p class="nota">Se abre WhatsApp con tu pedido escrito. Ahí mandanos una <b>foto</b>, un dibujo o el archivo 3D (STL) si ya lo tenés.</p>
+      </form>
     </div>
   </section>
 
@@ -438,9 +499,10 @@ body.bloqueado { overflow: hidden; }
 const WHATSAPP = "5492233027838"; // Número con código de país (54 9 + característica + número), sin + ni espacios.
 const PALETA = [
   { n: "Azul", h: "#1F5FD1" }, { n: "Naranja", h: "#F07A1A" }, { n: "Rojo", h: "#D8261C" },
-  { n: "Rosa pastel", h: "#F7B8CF" }, { n: "Verde oscuro", h: "#1F6B45" }, { n: "Verde claro flúor", h: "#8CF04A" },
-  { n: "Negro", h: "#1A1A1A" }, { n: "Blanco", h: "#FFFFFF" }, { n: "Gris", h: "#9A9A9A" },
-  { n: "Violeta pastel", h: "#C7B6F2" }, { n: "Celeste pastel", h: "#A9DCF5" }
+  { n: "Rosa pastel", h: "#F7B8CF" }, { n: "Verde oscuro", h: "#1F6B45" }, { n: "Verde flúor", h: "#8CF04A" },
+  { n: "Negro", h: "#1A1A1A" }, { n: "Blanco", h: "#FFFFFF" }, { n: "Gris plateado", h: "#A9ABB0" },
+  { n: "Lila pastel", h: "#C7B6F2" }, { n: "Azul pastel", h: "#A9DCF5" },
+  { n: "Verde", h: "#2FA35B" }, { n: "Amarillo", h: "#F5D50A" }, { n: "Amarillo pastel", h: "#FBF0A6" }, { n: "Blanco translúcido", h: "#ECEDE8" }
 ];
 const TODOS = PALETA.map(c => c.h);
 const PRECIOS = { "Matisse": "$7.500", "Pepa": "$7.500", "Azulejo": "$7.500", "Eco": "$7.500", "Merengue": "$7.500", "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
@@ -452,21 +514,16 @@ const APARTADOS = [
   { id: "cocina", nombre: "Cocina" },
   { id: "escritorio", nombre: "Escritorio" },
   { id: "relojes", nombre: "Relojes" },
-  { id: "teclas", nombre: "Teclas" },
   { id: "decoracion", nombre: "Decoración" },
   { id: "llaveros", nombre: "Llaveros" },
-  { id: "regalos", nombre: "Con logo" }
+  { id: "regalos", nombre: "Con logo" },
+  { id: "personalizados", nombre: "Personalizados" }
 ];
 
 // f = foto (carpeta img/). p = encuadre de la foto. col = colores disponibles. Sin foto, se muestra un dibujito.
 const PRODUCTOS = [
   // Acá van los productos. Ejemplo:
   // { n: "Nombre", c: "lectores", d: "Descripción corta", i: "cookie", f: "foto.jpg", col: TODOS },
-  { n: "Matisse", c: "teclas", d: "Cubretecla con manchas en relieve, inspirado en los recortes de Matisse. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-matisse.jpg", col: TODOS, personalizable: "tecla", tecla: "matisse" },
-  { n: "Pepa", c: "teclas", d: "Cubretecla de borde ondulado, redondito como una pepa. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-pepa.jpg", col: TODOS, personalizable: "tecla", tecla: "pepa" },
-  { n: "Azulejo", c: "teclas", d: "Cubretecla con textura de azulejos y juntas de otro color. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-azulejo.jpg", col: TODOS, personalizable: "tecla", tecla: "azulejo" },
-  { n: "Eco", c: "teclas", d: "Cubretecla con marcos escalonados que se repiten hacia afuera. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-eco.jpg", col: TODOS, personalizable: "tecla", tecla: "eco" },
-  { n: "Merengue", c: "teclas", d: "Cubretecla ondulado con una línea de otro color. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-merengue.jpg", col: TODOS, personalizable: "tecla", tecla: "merengue" },
   { n: "Sodita", c: "llaveros", d: "Llavero con forma de sifón de soda. Viene en varios colores.", i: "keychain", f: "llavero-sodita.jpg", p: "50% 68%", col: TODOS },
   { n: "Soporte Curvy", c: "escritorio", d: "Soporte vertical con forma de ola para guardar la notebook parada y ahorrar lugar en el escritorio.", i: "clip", f: "soporte-ola-compu.jpg", p: "50% 65%", col: TODOS },
   { n: "Soporte Ola celular", c: "escritorio", d: "Soporte de ola para apoyar el celular o la tablet con buen ángulo.", i: "clip", f: "soporte-ola-celular.jpg", p: "50% 55%", col: TODOS },
@@ -475,7 +532,12 @@ const PRODUCTOS = [
   { n: "Faro", c: "llaveros", d: "Llavero con forma de faro, rojo y blanco con la luz amarilla.", i: "keychain", f: "llavero-faro.jpg", p: "50% 55%", col: TODOS },
   { n: "Lámpara Dreamy", c: "lamparas", d: "Un personaje sentado que sostiene la pantalla. Luz suave para la mesa de luz.", i: "lamp", fotos: ["lampara-dreamy.jpg", "lampara-relax.jpg"], p: "50% 62%", col: TODOS },
   { n: "Onigiri maker", c: "cocina", d: "Molde para armar onigiris triangulares, parejos y rápido.", i: "onigiri", f: "onigiri-maker.jpg", p: "50% 45%", col: TODOS },
-  { n: "Calendario perpetuo", c: "relojes", d: "Los números giran a mano para cambiar el día y el mes. Elegís el color de la caja y los números, y el del fondo.", i: "clip", f: "calendario-perpetuo.jpg", col: TODOS, personalizable: "calendario" }
+  { n: "Calendario perpetuo", c: "relojes", d: "Los números giran a mano para cambiar el día y el mes. Elegís el color de la caja y los números, y el del fondo.", i: "clip", f: "calendario-perpetuo.jpg", col: TODOS, personalizable: "calendario" },
+  { n: "Matisse", c: "decoracion", d: "Cubretecla con manchas en relieve, inspirado en los recortes de Matisse. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-matisse.jpg", col: TODOS, personalizable: "tecla", tecla: "matisse" },
+  { n: "Pepa", c: "decoracion", d: "Cubretecla de borde ondulado, redondito como una pepa. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-pepa.jpg", col: TODOS, personalizable: "tecla", tecla: "pepa" },
+  { n: "Azulejo", c: "decoracion", d: "Cubretecla con textura de azulejos y juntas de otro color. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-azulejo.jpg", col: TODOS, personalizable: "tecla", tecla: "azulejo" },
+  { n: "Eco", c: "decoracion", d: "Cubretecla con marcos escalonados que se repiten hacia afuera. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-eco.jpg", col: TODOS, personalizable: "tecla", tecla: "eco" },
+  { n: "Merengue", c: "decoracion", d: "Cubretecla ondulado con una línea de otro color. Lo hacemos a la medida de tu tecla.", i: "clip", f: "tecla-merengue.jpg", col: TODOS, personalizable: "tecla", tecla: "merengue" },
 ];
 
 /* ====== Dibujitos (para productos sin foto) ====== */
@@ -511,7 +573,7 @@ const cuenta = document.getElementById("cuenta");
 
 function fotosDe(p) { return p.fotos && p.fotos.length ? p.fotos : (p.f ? [p.f] : []); }
 
-grid.innerHTML = PRODUCTOS.map((p, k) => {
+function tarjeta(p, k) {
   const precio = PRECIOS[p.n] || "Consultar precio";
   const apartado = APARTADOS.find(a => a.id === p.c).nombre;
   const fs = fotosDe(p);
@@ -532,7 +594,11 @@ grid.innerHTML = PRODUCTOS.map((p, k) => {
       <div class="pie">${puntos}${accion}</div>
     </div>
   </article>`;
-}).join("");
+}
+grid.innerHTML = PRODUCTOS.map(tarjeta).join("");
+const MAS_VENDIDOS = ["Soporte Ola de mar", "Faro", "Onigiri maker", "Sodita"];
+const dest = document.getElementById("destacados");
+dest.innerHTML = MAS_VENDIDOS.map(n => { const k = PRODUCTOS.findIndex(p => p.n === n); return tarjeta(PRODUCTOS[k], k); }).join("");
 
 tabs.innerHTML = APARTADOS.map((a, k) =>
   `<button class="tab" role="tab" type="button" data-id="${a.id}" aria-selected="${k === 0}">${a.nombre}</button>`
@@ -545,11 +611,13 @@ function filtrar(id) {
     c.hidden = !ver;
     if (ver) n++;
   });
+  document.getElementById("vendidos").hidden = id !== "todo";
   const vacio = document.getElementById("vacio");
   if (vacio) vacio.remove();
-  const conSeccion = id === "lamparas" || id === "regalos";
+  const conSeccion = id === "lamparas" || id === "regalos" || id === "personalizados";
   document.getElementById("lampara").hidden = id !== "lamparas";
   document.getElementById("regalos").hidden = id !== "regalos";
+  document.getElementById("personalizados").hidden = id !== "personalizados";
   if (n === 0 && !conSeccion) grid.insertAdjacentHTML("beforeend", `<p class="vacio" id="vacio">Estamos cargando esta sección. Muy pronto vas a ver los productos acá.</p>`);
   tabs.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
   tituloSec.textContent = APARTADOS.find(a => a.id === id).nombre;
@@ -561,13 +629,33 @@ tabs.addEventListener("click", e => {
 });
 filtrar("todo");
 
-grid.addEventListener("click", e => {
+const pasoV = () => dest.clientWidth * .6;
+document.getElementById("vAnt").addEventListener("click", () => dest.scrollBy({ left: -pasoV(), behavior: "smooth" }));
+document.getElementById("vSig").addEventListener("click", () => dest.scrollBy({ left: pasoV(), behavior: "smooth" }));
+[grid, dest].forEach(g => g.addEventListener("click", e => {
   if (e.target.closest("[data-lampara]")) { filtrar("lamparas"); document.getElementById("lampara").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (e.target.closest("a")) return;
   const card = e.target.closest(".card");
   if (card) abrirFicha(+card.dataset.k, card.querySelector(".media"));
-});
-document.getElementById("pedirLogo").href = wa("Hola! Quiero un presupuesto de regalos con logo (llaveros / mates).");
+}));
+const formLogo = document.getElementById("pedidoLogo");
+function linkLogo() {
+  const c = document.getElementById("lgCant").value.trim(), f = document.getElementById("lgFecha").value.trim();
+  document.getElementById("lgEnviar").href = wa("Hola! Quiero un presupuesto de regalos con logo. Producto: " + document.getElementById("lgProd").value + "." + (c ? " Cantidad: " + c + "." : "") + (f ? " Lo necesito para: " + f + "." : "") + " Te adjunto mi logo acá.");
+}
+formLogo.addEventListener("input", linkLogo);
+formLogo.addEventListener("change", linkLogo);
+formLogo.addEventListener("submit", e => e.preventDefault());
+const formPers = document.getElementById("pedidoPers");
+function linkPers() {
+  const v = id => document.getElementById(id).value.trim();
+  const partes = [v("peIdea") && "Quiero imprimir: " + v("peIdea") + ".", v("peCant") && "Cantidad: " + v("peCant") + ".", v("peMed") && "Medidas: " + v("peMed") + ".", v("peFecha") && "Lo necesito para: " + v("peFecha") + "."].filter(Boolean);
+  document.getElementById("peEnviar").href = wa("Hola! Quiero consultar por un trabajo personalizado. " + partes.join(" ") + " Te mando una foto o la idea por acá.");
+}
+formPers.addEventListener("input", linkPers);
+formPers.addEventListener("submit", e => e.preventDefault());
+linkPers();
+linkLogo();
 
 /* ====== Ficha de producto y zoom ====== */
 const $ = id => document.getElementById(id);
