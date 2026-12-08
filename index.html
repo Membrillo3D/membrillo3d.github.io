@@ -20,15 +20,15 @@
   color-scheme: light;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--blanco); color: var(--tinta); font-family: var(--fuente); font-size: 15px; line-height: 1.55; font-weight: 400; }
+html { scroll-behavior: smooth; overflow-x: clip; overscroll-behavior-x: none; }
+body { margin: 0; overflow-x: clip; overscroll-behavior-x: none; max-width: 100vw; background: var(--blanco); color: var(--tinta); font-family: var(--fuente); font-size: 15px; line-height: 1.55; font-weight: 400; }
 img, svg { max-width: 100%; }
 h1, h2, h3 { margin: 0; font-weight: 700; text-wrap: balance; letter-spacing: -.03em; line-height: 1; }
 p { margin: 0; }
 a { color: inherit; }
 button { font-family: inherit; }
 :focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
-.frame { width: min(1120px, 100% - 24px); margin-inline: auto; border-inline: 1px solid var(--linea); }
+.frame { overflow-x: clip; width: min(1120px, 100% - 24px); margin-inline: auto; border-inline: 1px solid var(--linea); }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
 
 /* portada */
@@ -45,7 +45,7 @@ button { font-family: inherit; }
 .hero .aside a.ig { font-weight: 600; font-size: 13px; letter-spacing: .04em; text-decoration: none; border-bottom: 1.5px solid var(--tinta); align-self: flex-start; }
 
 /* apartados */
-.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--linea); scrollbar-width: none; position: sticky; top: 0; background: var(--blanco); z-index: 5; }
+.tabs { overscroll-behavior-x: contain; display: flex; overflow-x: auto; border-bottom: 1px solid var(--linea); scrollbar-width: none; position: sticky; top: 0; background: var(--blanco); z-index: 5; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex: none; background: none; border: 0; border-right: 1px solid var(--linea); padding: 15px 20px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gris); cursor: pointer; position: relative; }
 .tab:hover { color: var(--tinta); }
@@ -57,18 +57,75 @@ button { font-family: inherit; }
 .cuenta { font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); white-space: nowrap; }
 
 .vendidos .carrusel { position: relative; }
-.vendidos .grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-right: 0; margin-right: 0; -webkit-overflow-scrolling: touch; }
+.vendidos .grid { touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border: 0; margin: 0; -webkit-overflow-scrolling: touch; }
 .vendidos .grid::-webkit-scrollbar { display: none; }
-.vendidos .grid .card { flex: 0 0 46%; max-width: 260px; scroll-snap-align: start; margin-top: 0; border-top: 0; }
-.vendidos .desc, .vendidos .puntos, .vendidos .info .pie { display: none !important; }
-.vendidos .info { padding: 12px; }
-.vendidos .fila { flex-direction: column; gap: 2px; }
-.vendidos h3 { font-size: 15px; }
-.vendidos .cat { display: none; }
-.vendidos .precio.sin { flex-basis: auto; }
-.vendidos .flecha { display: none; position: absolute; top: 40%; width: 40px; height: 40px; border: 1px solid var(--tinta); background: var(--blanco); font-size: 18px; cursor: pointer; z-index: 2; }
-.vendidos .flecha.ant { left: 8px; } .vendidos .flecha.sig { right: 8px; }
-@media (min-width: 900px) { .vendidos .flecha { display: block; } .vendidos .grid .card { flex-basis: 30%; max-width: none; } }
+.cta { flex: 0 0 100%; max-width: none; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; text-align: left; background: var(--blanco); border: 0; border-right: 1px solid var(--linea); padding: 0; cursor: pointer; color: var(--tinta); }
+.cta-vis { aspect-ratio: 3 / 1; display: grid; place-items: center; overflow: hidden; }
+.cta-vis svg, .cta-vis img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cta-txt { padding: 14px 16px 18px; display: grid; gap: 6px; }
+.cta-txt b { font-size: 20px; letter-spacing: -.03em; line-height: 1.05; }
+.cta-txt span { font-size: 13px; color: #4a4845; }
+.cta-txt em { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1.5px solid var(--tinta); justify-self: start; margin-top: 4px; }
+.cta:hover em { background: var(--membrillo); border-color: var(--membrillo); }
+.vendidos .flecha { display: grid; place-items: center; position: absolute; top: calc(50% - 22px); width: 44px; height: 44px; border: 0; background: none; padding: 0; color: #fff; cursor: pointer; z-index: 2; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)) drop-shadow(0 1px 4px rgba(0,0,0,.35)); opacity: .95; transition: opacity .15s, transform .15s; }
+.vendidos .flecha:hover { opacity: 1; }
+.vendidos .flecha.ant:hover { transform: translateX(-2px); } .vendidos .flecha.sig:hover { transform: translateX(2px); }
+.vendidos .flecha.ant { left: 2px; } .vendidos .flecha.sig { right: 2px; }
+@media (min-width: 720px) { .vendidos .flecha { width: 52px; height: 52px; top: calc(50% - 26px); } .vendidos .flecha svg { width: 38px; height: 38px; } .vendidos .flecha.ant { left: 10px; } .vendidos .flecha.sig { right: 10px; } }
+.puntitos { display: flex; justify-content: center; gap: 8px; padding: 12px 0 16px; border-top: 1px solid var(--linea); }
+.puntitos button { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--tinta); background: var(--blanco); padding: 0; cursor: pointer; }
+.puntitos button[aria-current="true"] { background: var(--tinta); }
+/* barra y pedido */
+.barra { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: var(--blanco); border-bottom: 1px solid var(--linea); }
+.barra b { font-size: 18px; letter-spacing: -.04em; }
+.barra .bcarro { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px; border: 1px solid var(--tinta); background: var(--blanco); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.barra .bcarro:hover { background: var(--membrillo); }
+.barra .bcarro i { font-style: normal; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--naranja); color: #fff; display: inline-grid; place-items: center; font-size: 12px; }
+.barra .bcarro i[data-n="0"] { background: var(--linea); color: var(--tinta); }
+.acc { display: flex; align-items: center; gap: 10px; margin-left: auto; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+.carro { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--tinta); background: var(--blanco); cursor: pointer; padding: 0; }
+.carro:hover { background: var(--membrillo); }
+.ag, .cart { position: fixed; inset: 0; z-index: 60; background: rgba(20,20,20,.55); display: grid; align-items: end; justify-items: center; }
+.ag[hidden], .cart[hidden] { display: none; }
+.ag-hoja, .cart-hoja { background: var(--blanco); width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; padding: 16px 18px 22px; display: grid; gap: 14px; align-content: start; border: 1px solid var(--tinta); }
+.cart { justify-items: end; align-items: stretch; }
+.cart-hoja { max-height: none; height: 100%; }
+@media (min-width: 640px) { .ag { align-items: center; } }
+.ag-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ag-cab h3 { font-size: 22px; letter-spacing: -.03em; }
+.ag-detalle { font-size: 14px; color: #4a4845; }
+.ag-precio { font-weight: 600; }
+.cant { display: inline-flex; align-items: center; border: 1px solid var(--tinta); }
+.cant button { width: 44px; height: 44px; background: var(--blanco); border: 0; font-size: 20px; cursor: pointer; }
+.cant button:hover { background: var(--membrillo); }
+.cant b { min-width: 48px; text-align: center; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.item b { font-size: 16px; }
+.item .det { grid-column: 1; font-size: 13px; color: #4a4845; }
+.item .pr { text-align: right; font-weight: 600; font-size: 14px; }
+.item .ctl { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+.item .cant button { width: 36px; height: 36px; }
+.item .quitar { background: none; border: 0; border-bottom: 1.5px solid var(--tinta); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; padding: 2px 0; }
+.cart-pie { display: grid; gap: 10px; border-top: 1px solid var(--tinta); padding-top: 14px; }
+.cart-pie .tot { font-size: 18px; font-weight: 700; }
+.cart-pie .nota, .nv .nota { font-size: 13px; color: var(--gris); }
+.vacio-c { color: var(--gris); padding: 18px 0; }
+/* navidad */
+.nv-banner { position: relative; height: 230px; overflow: hidden; background: #9b1b3a; color: #f6e9cf; border-bottom: 1px solid var(--linea); }
+.nv-banner svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.nv-banner div { position: relative; padding: 30px 22px; display: grid; gap: 10px; }
+.nv-banner p { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.nv-banner h2 { font-size: clamp(32px, 7vw, 56px); }
+#navidad[hidden] { display: none; }
+.stage.nv-stage { background: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { padding: 10px 14px; border: 1px solid var(--tinta); background: var(--blanco); font-size: 13px; font-weight: 600; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--tinta); color: var(--blanco); }
+.chip:disabled { opacity: .4; cursor: not-allowed; }
+.fila-ex { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--linea); font-size: 15px; font-weight: 600; }
+.fila-ex:first-child { border-top: 0; }
+.fila-ex .cant button { width: 40px; height: 40px; }
+.sw.ancho { width: 44px; height: 44px; }
 /* grilla de productos */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); margin-right: -1px; }
 .card { border-left: 1px solid var(--linea); border-top: 1px solid var(--linea); margin-top: -1px; display: flex; flex-direction: column; background: var(--blanco); }
@@ -197,6 +254,7 @@ button { font-family: inherit; }
 </head>
 <body>
 <div class="frame">
+  <div class="barra"><b>Membrillo.</b><button class="bcarro" id="barCarro" type="button" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg>Mi pedido <i id="barN" data-n="0">0</i></button></div>
 
   <header class="hero">
     <div class="marca">
@@ -214,8 +272,8 @@ button { font-family: inherit; }
   </header>
 
   <section class="vendidos" id="vendidos">
-    <div class="cabecera"><h2>Lo más vendido</h2></div>
-    <div class="carrusel"><button class="flecha ant" type="button" aria-label="Anterior" id="vAnt">←</button><div class="grid" id="destacados"></div><button class="flecha sig" type="button" aria-label="Siguiente" id="vSig">→</button></div>
+    <div class="carrusel"><button class="flecha ant" type="button" aria-label="Anterior" id="vAnt"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><div class="grid" id="destacados"></div><button class="flecha sig" type="button" aria-label="Siguiente" id="vSig"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button></div>
+    <div class="puntitos" id="vPuntos"></div>
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Apartados" id="tabs"></nav>
@@ -223,6 +281,41 @@ button { font-family: inherit; }
   <section id="catalogo">
     <div class="cabecera"><h2 id="tituloSec">Todo</h2><span class="cuenta" id="cuenta"></span></div>
     <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="navidad" class="nv" hidden>
+    <div class="nv-banner">
+      <svg viewBox="0 0 800 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <g fill="#f6e9cf">
+          <path d="M0 170 L0 138 Q140 116 300 136 T620 134 T800 130 L800 170Z"/>
+          <path d="M606 138 L618 120 L612 120 L622 108 L618 108 L626 96 L634 108 L630 108 L640 120 L634 120 L646 138Z"/>
+          <path d="M668 138 L677 124 L672 124 L680 114 L677 114 L684 104 L691 114 L688 114 L696 124 L691 124 L700 138Z" opacity=".7"/>
+          </g>
+        <g fill="#f6e9cf"><circle cx="560" cy="30" r="2"/><circle cx="640" cy="40" r="2"/><circle cx="720" cy="26" r="1.6"/><circle cx="500" cy="62" r="1.6"/></g>
+      </svg>
+      <div><p>Navidad</p><h2>Armá tu adorno navideño.</h2></div>
+    </div>
+    <div class="lab">
+      <div class="stage nv-stage"><svg id="nvSvg" viewBox="0 0 400 360" role="img" aria-label="Vista previa del adorno armado"></svg></div>
+      <div class="panel">
+        <div>
+          <p class="eyebrow">Armalo a tu gusto</p>
+          <p class="lead">Elegí el color de la bandeja y hasta 3 muñequitos para poner arriba. Los muñequitos vienen en su color; lo único que cambia es la bandeja. La bandeja mide 8,29 × 17,5 cm y, por el espacio, solo entran 3 muñequitos por bandeja.</p>
+        </div>
+        <div class="grupo"><div class="cab"><h3>Bandeja</h3><span class="elegido" id="nvBandN"></span></div><div class="swatches" id="nvBand"></div></div>
+        <div class="grupo"><div class="cab"><h3>En la bandeja (máximo 3)</h3><span class="elegido" id="nvCuenta"></span></div><div class="chips" id="nvChips"></div></div>
+        <div class="grupo"><div class="cab"><h3>¿Querés piezas extra?</h3><span class="elegido" id="nvExtraCuenta"></span></div><div id="nvExtras"></div><p class="nota" style="margin-top:8px">Podés llevarte todas las que quieras. Cada extra se suma al total.</p></div>
+        <div class="resumen">
+          <p class="frase" id="nvFrase"></p>
+          <p class="ag-precio" id="nvPrecio"></p>
+          <div class="acciones">
+            <button class="btn" id="nvAgregar" type="button">Agregar al pedido</button>
+            <a class="btn alt" id="nvPedir" href="https://wa.me/" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+          </div>
+          
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="lab" id="lampara" hidden>
@@ -281,6 +374,7 @@ button { font-family: inherit; }
         <p class="frase" id="frase"></p>
         <div class="acciones">
           <a class="btn" id="pedirLampara" href="https://wa.me/">Pedir por WhatsApp</a>
+          <button class="btn alt" id="lampAgregar" type="button">Agregar al pedido</button>
           <button class="btn alt" id="sorpresa" type="button">Sorprendeme</button>
           <button class="btn alt" id="copiar" type="button">Copiar pedido</button>
         </div>
@@ -481,7 +575,33 @@ body.bloqueado { overflow: hidden; }
         <div class="grupo" id="g-t2"><div class="cab"><h3 id="h-t2">Detalle</h3><span class="elegido" id="n-t2"></span></div><div class="swatches" id="sw-t2"></div></div>
         <p class="medida">¿Tu tecla tiene otra medida? Pasanos las medidas exactas y la hacemos igual.</p>
       </div>
-      <a class="btn" id="mPedir" href="https://wa.me/">Consultar por WhatsApp</a>
+      <button class="btn" id="mAgregar" type="button">Agregar al pedido</button>
+      <a class="btn alt" id="mPedir" href="https://wa.me/">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+
+<div class="ag" id="ag" hidden role="dialog" aria-modal="true" aria-labelledby="agTitulo">
+  <div class="ag-hoja">
+    <div class="ag-cab"><h3 id="agTitulo"></h3><button class="btn alt sm" id="agCerrar" type="button">Cerrar</button></div>
+    <p class="ag-detalle" id="agDetalle"></p>
+    <div class="grupo" id="agColor"><div class="cab"><h3>Color</h3><span class="elegido" id="agColorN"></span></div><div class="swatches" id="agSw"></div></div>
+    <div class="grupo"><div class="cab"><h3>Cantidad</h3></div><div class="cant"><button type="button" id="agMenos" aria-label="Menos">−</button><b id="agCant">1</b><button type="button" id="agMas" aria-label="Más">+</button></div></div>
+    <p class="ag-precio" id="agPrecio"></p>
+    <button class="btn" id="agOk" type="button">Agregar al pedido</button>
+  </div>
+</div>
+
+<div class="cart" id="cart" hidden role="dialog" aria-modal="true" aria-label="Mi pedido">
+  <div class="cart-hoja">
+    <div class="ag-cab"><h3>Mi pedido</h3><button class="btn alt sm" id="cartCerrar" type="button">Cerrar</button></div>
+    <div id="cartLista"></div>
+    <div class="cart-pie" id="cartPie">
+      <p class="tot" id="cartTotal"></p>
+      <a class="btn" id="cartEnviar" href="https://wa.me/" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
+      <button class="btn alt sm" id="cartVaciar" type="button">Vaciar pedido</button>
+      <p class="nota">Se abre WhatsApp con tu pedido escrito. Ahí confirmamos stock, envío y forma de pago.</p>
     </div>
   </div>
 </div>
@@ -505,7 +625,7 @@ const PALETA = [
   { n: "Verde", h: "#2FA35B" }, { n: "Amarillo", h: "#F5D50A" }, { n: "Amarillo pastel", h: "#FBF0A6" }, { n: "Blanco translúcido", h: "#ECEDE8" }
 ];
 const TODOS = PALETA.map(c => c.h);
-const PRECIOS = { "Matisse": "$7.500", "Pepa": "$7.500", "Azulejo": "$7.500", "Eco": "$7.500", "Merengue": "$7.500", "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
+const PRECIOS = { "Reno": "$6.209", "Papá Noel": "$6.209", "Galletita de jengibre": "$6.209", "Muñeco de nieve": "$6.209", "Bandeja navideña": "$5.600", "Árbol de Navidad": "$6.209", "Matisse": "$7.500", "Pepa": "$7.500", "Azulejo": "$7.500", "Eco": "$7.500", "Merengue": "$7.500", "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
 
 const APARTADOS = [
   { id: "todo", nombre: "Todo" },
@@ -514,6 +634,7 @@ const APARTADOS = [
   { id: "cocina", nombre: "Cocina" },
   { id: "escritorio", nombre: "Escritorio" },
   { id: "relojes", nombre: "Relojes" },
+  { id: "navidad", nombre: "Navidad" },
   { id: "decoracion", nombre: "Decoración" },
   { id: "llaveros", nombre: "Llaveros" },
   { id: "regalos", nombre: "Con logo" },
@@ -524,6 +645,12 @@ const APARTADOS = [
 const PRODUCTOS = [
   // Acá van los productos. Ejemplo:
   // { n: "Nombre", c: "lectores", d: "Descripción corta", i: "cookie", f: "foto.jpg", col: TODOS },
+  { n: "Árbol de Navidad", c: "navidad", d: "Arbolito de Navidad con efecto tejido y estrella dorada. Impreso en 3D.", i: "clip", f: "arbol-navidad.jpg" },
+  { n: "Muñeco de nieve", c: "navidad", d: "Muñeco de nieve con gorro y bufanda rojos, efecto tejido. Impreso en 3D.", i: "clip", f: "muneco-nieve.jpg" },
+  { n: "Papá Noel", c: "navidad", d: "Papá Noel sentado con gorro y barba, efecto tejido. Impreso en 3D.", i: "clip", f: "papa-noel.jpg" },
+  { n: "Reno", c: "navidad", d: "Renito de nariz roja con cuernos oscuros, efecto tejido. Impreso en 3D.", i: "clip", f: "reno.jpg" },
+  { n: "Galletita de jengibre", c: "navidad", d: "Galletita de jengibre sonriente, efecto tejido. Impresa en 3D.", i: "clip", f: "galleta-jengibre.jpg" },
+  { n: "Bandeja navideña", c: "navidad", d: "Bandeja ovalada de borde ondulado, de 8,29 × 17,5 cm. Para armar tu decoración navideña o usarla de base. Disponible en café con leche o blanca.", i: "clip", fotos: ["bandeja-cafe.jpg", "bandeja-blanca.jpg"], col: ["#F7C57D", "#EDEBEA"], colores: [{ n: "Café con leche", h: "#F7C57D" }, { n: "Blanca", h: "#EDEBEA" }] },
   { n: "Sodita", c: "llaveros", d: "Llavero con forma de sifón de soda. Viene en varios colores.", i: "keychain", f: "llavero-sodita.jpg", p: "50% 68%", col: TODOS },
   { n: "Soporte Curvy", c: "escritorio", d: "Soporte vertical con forma de ola para guardar la notebook parada y ahorrar lugar en el escritorio.", i: "clip", f: "soporte-ola-compu.jpg", p: "50% 65%", col: TODOS },
   { n: "Soporte Ola celular", c: "escritorio", d: "Soporte de ola para apoyar el celular o la tablet con buen ángulo.", i: "clip", f: "soporte-ola-celular.jpg", p: "50% 55%", col: TODOS },
@@ -584,7 +711,7 @@ function tarjeta(p, k) {
   const puntos = p.libre ? `<span class="libre">Color libre</span>` : p.col ? `<div class="puntos" aria-label="Colores">${p.col.slice(0, 2).map(c => `<i style="--c:${c}"></i>`).join("")}${p.col.length > 2 ? `<b class="mas">+${p.col.length - 2}</b>` : ""}</div>` : "";
   const accion = p.custom
     ? `<button class="accion" type="button" data-lampara>Armar la mía</button>`
-    : `<a class="accion" href="${wa("Hola! Quiero consultar por: " + p.n)}">Consultar</a>`;
+    : `<span class="acc"><button class="carro" type="button" data-carro aria-label="Agregar ${p.n} al pedido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg></button><a class="accion" href="${wa("Hola! Quiero consultar por: " + p.n)}">Consultar</a></span>`;
   return `<article class="card" data-c="${p.c}" data-k="${k}">
     <button class="media" type="button" aria-label="Ver fotos de ${p.n}">${visual}${mas}</button>
     <div class="info">
@@ -596,9 +723,14 @@ function tarjeta(p, k) {
   </article>`;
 }
 grid.innerHTML = PRODUCTOS.map(tarjeta).join("");
-const MAS_VENDIDOS = ["Soporte Ola de mar", "Faro", "Onigiri maker", "Sodita"];
 const dest = document.getElementById("destacados");
-dest.innerHTML = MAS_VENDIDOS.map(n => { const k = PRODUCTOS.findIndex(p => p.n === n); return tarjeta(PRODUCTOS[k], k); }).join("");
+const CTAS = [
+  { ir: "navidad", t: "Armá tu propio pesebre", img: "banner-navidad.jpg" },
+  { ir: "lamparas", t: "Armá tu propia lámpara", img: "banner-lamparas.jpg" },
+  { ir: "personalizados", t: "Pedido personalizado", img: "banner-personalizados.jpg" },
+  { ir: "regalos", t: "Tu marca en todos lados", img: "banner-regalos.jpg" }
+];
+dest.innerHTML = CTAS.map((c, i) => `<button class="cta" type="button" data-ir="${c.ir}" aria-label="${c.t}"><div class="cta-vis"><img src="${c.img}" alt="${c.t}"${i ? ' loading="lazy"' : ""}></div></button>`).join("");
 
 tabs.innerHTML = APARTADOS.map((a, k) =>
   `<button class="tab" role="tab" type="button" data-id="${a.id}" aria-selected="${k === 0}">${a.nombre}</button>`
@@ -614,9 +746,10 @@ function filtrar(id) {
   document.getElementById("vendidos").hidden = id !== "todo";
   const vacio = document.getElementById("vacio");
   if (vacio) vacio.remove();
-  const conSeccion = id === "lamparas" || id === "regalos" || id === "personalizados";
+  const conSeccion = id === "lamparas" || id === "regalos" || id === "personalizados" || id === "navidad";
   document.getElementById("lampara").hidden = id !== "lamparas";
   document.getElementById("regalos").hidden = id !== "regalos";
+  document.getElementById("navidad").hidden = id !== "navidad";
   document.getElementById("personalizados").hidden = id !== "personalizados";
   if (n === 0 && !conSeccion) grid.insertAdjacentHTML("beforeend", `<p class="vacio" id="vacio">Estamos cargando esta sección. Muy pronto vas a ver los productos acá.</p>`);
   tabs.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.id === id));
@@ -629,15 +762,46 @@ tabs.addEventListener("click", e => {
 });
 filtrar("todo");
 
-const pasoV = () => dest.clientWidth * .6;
-document.getElementById("vAnt").addEventListener("click", () => dest.scrollBy({ left: -pasoV(), behavior: "smooth" }));
-document.getElementById("vSig").addEventListener("click", () => dest.scrollBy({ left: pasoV(), behavior: "smooth" }));
-[grid, dest].forEach(g => g.addEventListener("click", e => {
+const vPuntos = document.getElementById("vPuntos");
+vPuntos.innerHTML = CTAS.map((c, i) => `<button type="button" data-i="${i}" aria-label="Ir a ${c.t}"></button>`).join("");
+let vIdx = 0, vTimer;
+function irSlide(i, suave = true) {
+  vIdx = (i + CTAS.length) % CTAS.length;
+  dest.scrollTo({ left: dest.clientWidth * vIdx, behavior: suave ? "smooth" : "auto" });
+  vPuntos.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", j === vIdx));
+}
+function reiniciarAuto() {
+  clearInterval(vTimer);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  vTimer = setInterval(() => { if (!document.hidden) irSlide(vIdx + 1); }, 30000);
+}
+document.getElementById("vAnt").addEventListener("click", () => { irSlide(vIdx - 1); reiniciarAuto(); });
+document.getElementById("vSig").addEventListener("click", () => { irSlide(vIdx + 1); reiniciarAuto(); });
+vPuntos.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { irSlide(+b.dataset.i); reiniciarAuto(); } });
+let vScroll;
+dest.addEventListener("scroll", () => {
+  clearTimeout(vScroll);
+  vScroll = setTimeout(() => {
+    const i = Math.round(dest.scrollLeft / dest.clientWidth);
+    if (i !== vIdx) { vIdx = i; vPuntos.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-current", j === vIdx)); reiniciarAuto(); }
+  }, 120);
+});
+irSlide(0, false);
+reiniciarAuto();
+dest.addEventListener("click", e => {
+  const b = e.target.closest("[data-ir]");
+  if (!b) return;
+  filtrar(b.dataset.ir);
+  const destino = document.getElementById(b.dataset.ir);
+  if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+grid.addEventListener("click", e => {
+  if (e.target.closest("[data-carro]")) { const c = e.target.closest(".card"); if (c) agregarDe(+c.dataset.k); return; }
   if (e.target.closest("[data-lampara]")) { filtrar("lamparas"); document.getElementById("lampara").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (e.target.closest("a")) return;
   const card = e.target.closest(".card");
   if (card) abrirFicha(+card.dataset.k, card.querySelector(".media"));
-}));
+});
 const formLogo = document.getElementById("pedidoLogo");
 function linkLogo() {
   const c = document.getElementById("lgCant").value.trim(), f = document.getElementById("lgFecha").value.trim();
@@ -1060,6 +1224,178 @@ document.getElementById("copiar").addEventListener("click", async () => {
 });
 
 pintar();
+
+/* ====== Pedido (carrito) ====== */
+const CLAVE = "membrillo-pedido";
+let pedido = [];
+try { pedido = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { pedido = []; }
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(pedido)); } catch (e) {} };
+const numDe = t => { const n = parseInt(String(t || "").replace(/\D/g, ""), 10); return n > 0 ? n : null; };
+const peso = n => "$" + n.toLocaleString("es-AR");
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function sumar(it) {
+  const ya = pedido.find(x => x.nombre === it.nombre && x.detalle === it.detalle);
+  if (ya) ya.cant += it.cant; else pedido.push(it);
+  guardar(); pintarPedido();
+}
+function textoPedidoCompleto() {
+  const lineas = pedido.map(x => `- ${x.cant} x ${x.nombre}${x.detalle ? " (" + x.detalle + ")" : ""}${x.precio ? " - " + peso(x.precio * x.cant) : " - a cotizar"}`);
+  const tot = pedido.reduce((a, x) => a + (x.precio ? x.precio * x.cant : 0), 0);
+  const cot = pedido.some(x => !x.precio);
+  return "Hola! Quiero hacer este pedido:\n" + lineas.join("\n") + (tot ? `\nTotal estimado: ${peso(tot)}${cot ? " (más lo que hay que cotizar)" : ""}` : "");
+}
+function pintarPedido() {
+  const n = pedido.reduce((a, x) => a + x.cant, 0);
+  const bn = document.getElementById("barN"); bn.textContent = n; bn.dataset.n = n;
+  const lista = document.getElementById("cartLista");
+  document.getElementById("cartPie").hidden = pedido.length === 0;
+  if (!pedido.length) { lista.innerHTML = `<p class="vacio-c">Todavía no agregaste nada. Tocá el carrito en cada producto para sumarlo.</p>`; return; }
+  lista.innerHTML = pedido.map((x, i) => `<div class="item"><b>${esc(x.nombre)}</b><span class="pr">${x.precio ? peso(x.precio * x.cant) : "A cotizar"}</span>${x.detalle ? `<span class="det">${esc(x.detalle)}</span>` : ""}<div class="ctl"><div class="cant"><button type="button" data-i="${i}" data-d="-1" aria-label="Menos">−</button><b>${x.cant}</b><button type="button" data-i="${i}" data-d="1" aria-label="Más">+</button></div><button class="quitar" type="button" data-q="${i}">Quitar</button></div></div>`).join("");
+  const tot = pedido.reduce((a, x) => a + (x.precio ? x.precio * x.cant : 0), 0);
+  const cot = pedido.some(x => !x.precio);
+  document.getElementById("cartTotal").textContent = tot ? `Total: ${peso(tot)}${cot ? " + a cotizar" : ""}` : "Total a cotizar";
+  document.getElementById("cartEnviar").href = wa(textoPedidoCompleto());
+}
+const cartEl = $("cart");
+function abrirPedido() { cartEl.hidden = false; document.body.classList.add("bloqueado"); }
+function cerrarPedido() { cartEl.hidden = true; if (modal.hidden && $("ag").hidden) document.body.classList.remove("bloqueado"); }
+$("barCarro").addEventListener("click", abrirPedido);
+$("cartCerrar").addEventListener("click", cerrarPedido);
+cartEl.addEventListener("click", e => { if (e.target === cartEl) cerrarPedido(); });
+$("cartVaciar").addEventListener("click", () => { pedido = []; guardar(); pintarPedido(); });
+$("cartLista").addEventListener("click", e => {
+  const m = e.target.closest("[data-d]"), q = e.target.closest("[data-q]");
+  if (m) { const x = pedido[+m.dataset.i]; x.cant = Math.max(1, x.cant + +m.dataset.d); }
+  else if (q) pedido.splice(+q.dataset.q, 1);
+  else return;
+  guardar(); pintarPedido();
+});
+
+/* diálogo para agregar */
+const agEl = $("ag");
+let ag = { it: null, cant: 1, color: 0, colores: null };
+function abrirAgregar(it) {
+  ag = { it, cant: 1, color: 0, colores: it.colores || null };
+  $("agTitulo").textContent = it.nombre;
+  $("agDetalle").textContent = it.detalle || "";
+  $("agDetalle").hidden = !it.detalle;
+  $("agColor").hidden = !ag.colores;
+  if (ag.colores) {
+    $("agSw").innerHTML = ag.colores.map((c, i) => `<button class="sw" type="button" style="--c:${c.h}" data-i="${i}" aria-label="${c.n}" aria-pressed="${i === 0}" title="${c.n}"></button>`).join("");
+  }
+  pintarAg();
+  agEl.hidden = false; document.body.classList.add("bloqueado");
+}
+function pintarAg() {
+  $("agCant").textContent = ag.cant;
+  if (ag.colores) {
+    $("agColorN").textContent = ag.colores[ag.color].n;
+    document.querySelectorAll("#agSw .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === ag.color));
+  }
+  const p = ag.it.precio;
+  $("agPrecio").textContent = p ? `${peso(p * ag.cant)}` : "Precio a cotizar";
+}
+function cerrarAg() { agEl.hidden = true; if (modal.hidden && cartEl.hidden) document.body.classList.remove("bloqueado"); }
+$("agCerrar").addEventListener("click", cerrarAg);
+agEl.addEventListener("click", e => { if (e.target === agEl) cerrarAg(); });
+$("agMenos").addEventListener("click", () => { ag.cant = Math.max(1, ag.cant - 1); pintarAg(); });
+$("agMas").addEventListener("click", () => { ag.cant = Math.min(99, ag.cant + 1); pintarAg(); });
+$("agSw").addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) { ag.color = +b.dataset.i; pintarAg(); } });
+$("agOk").addEventListener("click", () => {
+  const it = ag.it;
+  const detalle = ag.colores ? "Color " + ag.colores[ag.color].n.toLowerCase() : (it.detalle || "");
+  sumar({ nombre: it.nombre, detalle, cant: ag.cant, precio: it.precio || null });
+  cerrarAg();
+  if (!modal.hidden) cerrarFicha && cerrarFicha();
+  abrirPedido();
+});
+function coloresDe(p) {
+  if (p.colores) return p.colores;
+  if (!p.col) return null;
+  const l = PALETA.filter(c => p.col.includes(c.h));
+  return l.length ? l : null;
+}
+function agregarDe(k) {
+  const p = PRODUCTOS[k];
+  if (p.personalizable) { abrirFicha(k); setTimeout(() => $("mAgregar").scrollIntoView({ behavior: "smooth", block: "center" }), 150); return; }
+  abrirAgregar({ nombre: p.n, precio: numDe(PRECIOS[p.n]), colores: coloresDe(p), detalle: coloresDe(p) ? "" : "El color lo coordinamos por WhatsApp." });
+}
+$("mAgregar").addEventListener("click", () => {
+  const p = ficha.p, precio = numDe(PRECIOS[p.n]);
+  if (p.personalizable === "calendario") abrirAgregar({ nombre: p.n, precio, detalle: `Caja y números ${CAJAS[calEstado.caja].n.toLowerCase()}, fondo de los números ${NUMS[calEstado.num].n.toLowerCase()}.` });
+  else if (p.personalizable === "tecla") {
+    const t = TECLAS[tEstado.clave];
+    abrirAgregar({ nombre: "Cubretecla " + p.n, precio, detalle: `Color ${PALETA[tEstado.t1].n.toLowerCase()}${t.solo ? "" : ", " + (t.detalle || "detalle").toLowerCase() + " " + PALETA[tEstado.t2].n.toLowerCase()}. Medidas: las coordinamos por WhatsApp.` });
+  } else abrirAgregar({ nombre: p.n, precio, colores: coloresDe(p), detalle: coloresDe(p) ? "" : "El color lo coordinamos por WhatsApp." });
+});
+$("lampAgregar").addEventListener("click", () => abrirAgregar({ nombre: "Lámpara Dreamy (armada)", precio: numDe(PRECIOS["Lámpara Dreamy"]), detalle: `Base ${COLORES[estado.base].n.toLowerCase()}, pantalla ${COLORES[estado.pantalla].n.toLowerCase()}, luz ${LUCES[estado.luz].n.toLowerCase()}.` }));
+
+/* ====== Armá tu adorno navideño ====== */
+const NAV_PRECIOS = { 1: 5600 + 6209, 2: 5600 + 2 * 6209, 3: 5600 + 3 * 6209 }; // bandeja $5.600 + $6.209 por pieza
+const NAV_EXTRA = 6209; // precio de cada pieza extra
+const NAV_BANDEJAS = [{ n: "Café con leche", h: "#F7C57D", f: "bandeja-cafe.jpg", base: 214 }, { n: "Blanca", h: "#EDEBEA", f: "bandeja-blanca.jpg", base: 202 }];
+const NAV_FIGS = {
+  arbol: { n: "Árbol de Navidad", img: "fig-arbol.png", w: 118, h: 168 },
+  papa: { n: "Papá Noel", img: "fig-papa.png", w: 111, h: 160 },
+  reno: { n: "Reno", img: "fig-reno.png", w: 118, h: 150 },
+  nieve: { n: "Muñeco de nieve", img: "fig-nieve.png", w: 106, h: 162 },
+  galleta: { n: "Galletita de jengibre", img: "fig-galleta.png", w: 113, h: 140 },
+};
+const nv = { band: 0, objs: ["arbol", "papa"], extras: {} };
+const MAX_BANDEJA = 3;
+const totalExtras = () => Object.values(nv.extras).reduce((a, n) => a + n, 0);
+function iniciarNav() {
+  $("nvBand").innerHTML = NAV_BANDEJAS.map((c, i) => `<button class="sw ancho" type="button" style="--c:${c.h}" data-i="${i}" aria-label="${c.n}" aria-pressed="false" title="${c.n}"></button>`).join("");
+  const chips = Object.keys(NAV_FIGS).map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="false">${NAV_FIGS[k].n}</button>`).join("");
+  $("nvChips").innerHTML = chips;
+  $("nvExtras").innerHTML = Object.keys(NAV_FIGS).map(k => `<div class="fila-ex"><span>${NAV_FIGS[k].n}</span><div class="cant"><button type="button" data-k="${k}" data-d="-1" aria-label="Menos ${NAV_FIGS[k].n}">−</button><b id="ex-${k}">0</b><button type="button" data-k="${k}" data-d="1" aria-label="Más ${NAV_FIGS[k].n}">+</button></div></div>`).join("");
+  $("nvBand").addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) { nv.band = +b.dataset.i; pintarNav(); } });
+  $("nvChips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b || b.disabled) return;
+    const k = b.dataset.k, i = nv.objs.indexOf(k);
+    if (i >= 0) nv.objs.splice(i, 1); else if (nv.objs.length < MAX_BANDEJA) nv.objs.push(k);
+    pintarNav();
+  });
+  $("nvExtras").addEventListener("click", e => {
+    const b = e.target.closest("button[data-k]"); if (!b) return;
+    const k = b.dataset.k, n = Math.max(0, Math.min(99, (nv.extras[k] || 0) + +b.dataset.d));
+    if (n) nv.extras[k] = n; else delete nv.extras[k];
+    pintarNav();
+  });
+  pintarNav();
+}
+function precioNav() {
+  const base = NAV_PRECIOS[nv.objs.length];
+  if (!base) return null;
+  if (!totalExtras()) return base;
+  return NAV_EXTRA ? base + NAV_EXTRA * totalExtras() : null;
+}
+function detalleNav() {
+  const nom = k => NAV_FIGS[k].n.toLowerCase();
+  return `Bandeja ${NAV_BANDEJAS[nv.band].n.toLowerCase()}, con ${nv.objs.map(nom).join(", ").replace(/, ([^,]*)$/, " y $1")}.` + (totalExtras() ? ` Piezas extra: ${Object.keys(nv.extras).map(k => nv.extras[k] + " " + nom(k)).join(", ")}.` : "");
+}
+function pintarNav() {
+  const posiciones = { 1: [200], 2: [136, 264], 3: [92, 200, 308] }[nv.objs.length] || [];
+  const B = NAV_BANDEJAS[nv.band];
+  const sc = nv.objs.length === 3 ? 0.82 : 1;
+  const figs = nv.objs.map((k, i) => { const f = NAV_FIGS[k], x = posiciones[i], w = f.w * sc, h = f.h * sc; return `<ellipse cx="${x}" cy="${B.base + 2}" rx="${52 * sc}" ry="7" fill="#141414" opacity=".18"/>` + (f.img ? `<image href="${f.img}" x="${x - w / 2}" y="${B.base - h + 2}" width="${w}" height="${h}"/>` : `<g transform="translate(${x} ${B.base}) scale(${1.3 * sc})">${f.svg}</g>`); }).join("");
+  $("nvSvg").innerHTML = `<image href="${B.f}" x="0" y="60" width="400" height="300"/>${figs}`;
+  document.querySelectorAll("#nvBand .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === nv.band));
+  $("nvBandN").textContent = NAV_BANDEJAS[nv.band].n;
+  document.querySelectorAll("#nvChips .chip").forEach(b => { const on = nv.objs.includes(b.dataset.k); b.setAttribute("aria-pressed", on); b.disabled = !on && nv.objs.length >= MAX_BANDEJA; });
+  Object.keys(NAV_FIGS).forEach(k => { $("ex-" + k).textContent = nv.extras[k] || 0; });
+  $("nvCuenta").textContent = `${nv.objs.length} de ${MAX_BANDEJA}`;
+  $("nvExtraCuenta").textContent = totalExtras() ? `${totalExtras()} extra` : "";
+  const ok = nv.objs.length > 0, p = precioNav();
+  $("nvFrase").textContent = ok ? detalleNav().replace(/^./, c => c.toUpperCase()) : "Elegí al menos un muñequito.";
+  $("nvPrecio").textContent = ok ? (p ? peso(p) : "Precio a confirmar") : "";
+  $("nvAgregar").disabled = !ok;
+  $("nvPedir").href = wa(ok ? `Hola! Quiero pedir un adorno navideño. ${detalleNav()}` : "Hola! Quiero consultar por el adorno navideño.");
+}
+$("nvAgregar").addEventListener("click", () => abrirAgregar({ nombre: "Adorno navideño", precio: precioNav(), detalle: detalleNav() }));
+iniciarNav();
+pintarPedido();
+
 </script>
 </body>
 </html>
