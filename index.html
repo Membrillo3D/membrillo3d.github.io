@@ -27,7 +27,10 @@ h1, h2, h3 { margin: 0; font-weight: 700; text-wrap: balance; letter-spacing: -.
 p { margin: 0; }
 a { color: inherit; }
 button { font-family: inherit; }
-:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
+html { -webkit-tap-highlight-color: transparent; accent-color: var(--naranja); }
+::selection { background: var(--naranja); color: #fff; }
+button, a, select, input, textarea { -webkit-tap-highlight-color: transparent; }
 .frame { overflow-x: clip; width: min(1120px, 100% - 24px); margin-inline: auto; border-inline: 1px solid var(--linea); }
 .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gris); }
 
@@ -119,8 +122,10 @@ button { font-family: inherit; }
 #navidad[hidden] { display: none; }
 .stage.nv-stage { background: #fff; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { padding: 10px 14px; border: 1px solid var(--tinta); background: var(--blanco); font-size: 13px; font-weight: 600; cursor: pointer; }
-.chip[aria-pressed="true"] { background: var(--tinta); color: var(--blanco); }
+.chip { padding: 10px 16px; border: 1px solid var(--linea); background: var(--blanco); color: var(--tinta); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.chip:hover:not(:disabled) { border-color: var(--tinta); }
+.chip[aria-pressed="true"] { background: var(--naranja); border-color: var(--naranja); color: var(--blanco); }
+.subs { padding: 4px 16px 18px; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .subs::-webkit-scrollbar { display: none; } .subs .chip { flex: none; padding: 10px 11px; font-size: 11px; letter-spacing: .04em; }
 .chip:disabled { opacity: .4; cursor: not-allowed; }
 .fila-ex { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid var(--linea); font-size: 15px; font-weight: 600; }
 .fila-ex:first-child { border-top: 0; }
@@ -192,6 +197,7 @@ button { font-family: inherit; }
 .pedido input, .pedido select, .pedido textarea { font: inherit; font-size: 16px; letter-spacing: 0; text-transform: none; font-weight: 400; color: var(--tinta); padding: 12px; border: 1px solid var(--linea); border-radius: 0; background: var(--blanco); width: 100%; }
 .pedido input:focus, .pedido select:focus, .pedido textarea:focus { outline: 2px solid var(--tinta); outline-offset: -1px; }
 .pedido textarea { resize: vertical; }
+.pedido select { -webkit-appearance: none; appearance: none; border-radius: 0; background: var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23141414' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right: 38px; }
 .pedido .btn { justify-self: stretch; border: 0; cursor: pointer; font: inherit; }
 .pedido .nota { font-size: 13px; }
 .regalos { display: grid; grid-template-columns: 1fr; border-bottom: 1px solid var(--linea); }
@@ -280,6 +286,7 @@ button { font-family: inherit; }
 
   <section id="catalogo">
     <div class="cabecera"><h2 id="tituloSec">Todo</h2><span class="cuenta" id="cuenta"></span></div>
+    <div class="chips subs" id="subs" hidden></div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -587,7 +594,8 @@ body.bloqueado { overflow: hidden; }
     <div class="ag-cab"><h3 id="agTitulo"></h3><button class="btn alt sm" id="agCerrar" type="button">Cerrar</button></div>
     <p class="ag-detalle" id="agDetalle"></p>
     <div class="grupo" id="agColor"><div class="cab"><h3>Color</h3><span class="elegido" id="agColorN"></span></div><div class="swatches" id="agSw"></div></div>
-    <div class="grupo"><div class="cab"><h3>Cantidad</h3></div><div class="cant"><button type="button" id="agMenos" aria-label="Menos">−</button><b id="agCant">1</b><button type="button" id="agMas" aria-label="Más">+</button></div></div>
+    <div class="grupo pedido" id="agSet" hidden><div class="cab"><h3>¿Qué querés?</h3></div><select id="agSetTipo"><option value="set">Set completo: $10.000</option><option value="uno">Individual: $2.500 cada uno</option></select><input id="agSetCuales" type="text" placeholder="¿Cuáles querés? Ej: dragón, Dobby, castillo" maxlength="200"></div>
+    <div class="grupo"><div class="cab"><h3 id="agCantT">Cantidad</h3></div><div class="cant"><button type="button" id="agMenos" aria-label="Menos">−</button><b id="agCant">1</b><button type="button" id="agMas" aria-label="Más">+</button></div></div>
     <p class="ag-precio" id="agPrecio"></p>
     <button class="btn" id="agOk" type="button">Agregar al pedido</button>
   </div>
@@ -625,7 +633,7 @@ const PALETA = [
   { n: "Verde", h: "#2FA35B" }, { n: "Amarillo", h: "#F5D50A" }, { n: "Amarillo pastel", h: "#FBF0A6" }, { n: "Blanco translúcido", h: "#ECEDE8" }
 ];
 const TODOS = PALETA.map(c => c.h);
-const PRECIOS = { "Reno": "$6.209", "Papá Noel": "$6.209", "Galletita de jengibre": "$6.209", "Muñeco de nieve": "$6.209", "Bandeja navideña": "$5.600", "Árbol de Navidad": "$6.209", "Matisse": "$7.500", "Pepa": "$7.500", "Azulejo": "$7.500", "Eco": "$7.500", "Merengue": "$7.500", "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
+const PRECIOS = { "Calado «A book a day»": "$2.000", "Marcapáginas calados guerrera y dragones": "$3.000", "Marcapáginas arco con dragones": "$3.000", "Dragón dormilón para apoyar": "$6.000", "Marcapáginas clip dragón": "$3.000", "Marcapáginas silueta de dragón": "$3.000", "Caja de luz Dragones": "$18.900", "Marcapáginas cola de dragón": "$3.000", "Sujetalibros Andén 9 ¾": "$4.900", "Letrero de biblioteca: Fantasía": "$4.900", "Sujetalibros Alas": "$13.900", "Colgante Navidad Harry": "$2.500", "Colgante Dragón y cabaña": "$2.500", "Colgante Harry y lechuza": "$2.500", "Colgante Hermione": "$2.500", "Colgante Hagrid": "$2.500", "Colgante Harry silueta": "$2.500", "Colgante Quidditch": "$2.500", "Colgante Cabaña y perro": "$2.500", "Colgante Carta con sello": "$2.500", "Colgante Harry en escoba": "$2.500", "Colgante Lechuza con cartas": "$2.500", "Colgante Expreso a Hogwarts": "$2.500", "Colgantes mágicos x8": "$10.000", "Colgante Castillo y lechuza": "$2.500", "Colgante Sombrero Seleccionador": "$2.500", "Colgante Dobby": "$2.500", "Colgante Andén 9 ¾": "$2.500", "Colgantes logo y reliquias x9": "$10.000", "Carta de Hogwarts": "$2.500", "Trío de colgantes Hogwarts": "$2.500", "Reno": "$6.209", "Papá Noel": "$6.209", "Galletita de jengibre": "$6.209", "Muñeco de nieve": "$6.209", "Bandeja navideña": "$5.600", "Árbol de Navidad": "$6.209", "Matisse": "$7.500", "Pepa": "$7.500", "Azulejo": "$7.500", "Eco": "$7.500", "Merengue": "$7.500", "Sodita": "$3.000", "Osito de goma": "$3.000", "Faro": "$3.000", "Lámpara Dreamy": "$25.900", "Onigiri maker": "$10.000", "Calendario perpetuo": "$15.900" };  // Ej: { "Lector corazón": "$4.500" }. Si no hay precio, dice "Consultar precio".
 
 const APARTADOS = [
   { id: "todo", nombre: "Todo" },
@@ -650,6 +658,37 @@ const PRODUCTOS = [
   { n: "Papá Noel", c: "navidad", d: "Papá Noel sentado con gorro y barba, efecto tejido. Impreso en 3D.", i: "clip", f: "papa-noel.jpg" },
   { n: "Reno", c: "navidad", d: "Renito de nariz roja con cuernos oscuros, efecto tejido. Impreso en 3D.", i: "clip", f: "reno.jpg" },
   { n: "Galletita de jengibre", c: "navidad", d: "Galletita de jengibre sonriente, efecto tejido. Impresa en 3D.", i: "clip", f: "galleta-jengibre.jpg" },
+  { n: "Colgante Expreso a Hogwarts", c: "navidad", c2: "lectores", sub: "hp", d: "Colgante redondo con el tren y el auto volador sobre un puente. Impreso en 3D.", i: "clip", f: "hp-expreso.jpg" },
+  { n: "Colgantes mágicos x8", c: "navidad", c2: "lectores", sub: "hp", set: true, nSet: 8, precioSet: 10000, precioUno: 2500, d: "Set completo de 8 colgantes planos: dragón, poción, castillo, luna, Dobby, anteojos, libro y ciervo. Impresos en 3D. Si te gusta alguno individualmente, cada uno sale $2.500: aclaranos por WhatsApp cuál querés.", i: "clip", f: "hp-colgantes-1.jpg" },
+  { n: "Colgante Castillo y lechuza", c: "navidad", c2: "lectores", sub: "hp", d: "Colgante con el castillo, la luna y una lechuza en vuelo. Impreso en 3D.", i: "clip", f: "hp-castillo.jpg" },
+  { n: "Colgante Sombrero Seleccionador", c: "navidad", c2: "lectores", sub: "hp", d: "Sombrero seleccionador con relieve, para colgar. Impreso en 3D.", i: "clip", f: "hp-sombrero.jpg" },
+  { n: "Colgante Dobby", c: "navidad", c2: "lectores", sub: "hp", d: "Dobby con la media, dentro de un arco con columnas. Impreso en 3D.", i: "clip", f: "hp-dobby.jpg" },
+  { n: "Colgante Andén 9 ¾", c: "navidad", c2: "lectores", sub: "hp", d: "Cartel del andén 9 ¾ en negro, rojo y blanco. Impreso en 3D.", i: "clip", f: "hp-anden.jpg" },
+  { n: "Colgantes logo y reliquias x9", c: "navidad", c2: "lectores", sub: "hp", set: true, nSet: 9, precioSet: 10000, precioUno: 2500, d: "Set completo de 9 colgantes planos con logos, sombreros, reliquias, anteojos y andén 9 ¾. Impresos en 3D. Si te gusta alguno individualmente, cada uno sale $2.500: aclaranos por WhatsApp cuál querés.", i: "clip", f: "hp-colgantes-2.jpg" },
+  { n: "Carta de Hogwarts", c: "navidad", c2: "lectores", sub: "hp", d: "Sobre con escudo y sello rojo, con agujerito para colgar. Impreso en 3D.", i: "clip", f: "hp-carta.jpg" },
+  { n: "Trío de colgantes Hogwarts", c: "navidad", c2: "lectores", sub: "hp", d: "Tres colgantes calados: la cabaña, la lechuza con cartas y el escudo. Impresos en 3D.", i: "clip", f: "hp-trio.jpg" },
+  { n: "Colgante Navidad Harry", c: "navidad", c2: "lectores", sub: "hp", d: "Colgante redondo rojo con letras verdes en relieve. Impreso en 3D.", i: "clip", f: "hp-navidad-harry.jpg" },
+  { n: "Colgante Dragón y cabaña", c: "navidad", c2: "lectores", sub: "hp", d: "Dragón sobre una cabaña, calado dentro del aro. Impreso en 3D.", i: "clip", f: "hp-dragon.jpg" },
+  { n: "Colgante Harry y lechuza", c: "navidad", c2: "lectores", sub: "hp", d: "Harry con su varita y una lechuza, dentro de un aro trenzado. Impreso en 3D.", i: "clip", f: "hp-harry-lechuza.jpg" },
+  { n: "Colgante Hermione", c: "navidad", c2: "lectores", sub: "hp", d: "Hermione con varita y libro, calada dentro del aro. Impreso en 3D.", i: "clip", f: "hp-hermione.jpg" },
+  { n: "Colgante Hagrid", c: "navidad", c2: "lectores", sub: "hp", d: "Hagrid con su farol, calado dentro del aro. Impreso en 3D.", i: "clip", f: "hp-hagrid.jpg" },
+  { n: "Colgante Harry silueta", c: "navidad", c2: "lectores", sub: "hp", d: "Silueta de Harry con anteojos y cicatriz. Impreso en 3D.", i: "clip", f: "hp-harry-silueta.jpg" },
+  { n: "Colgante Quidditch", c: "navidad", c2: "lectores", sub: "hp", d: "Partido de quidditch con jugadores en escoba y la snitch. Impreso en 3D.", i: "clip", f: "hp-quidditch.jpg" },
+  { n: "Colgante Cabaña y perro", c: "navidad", c2: "lectores", sub: "hp", d: "Cabaña con chimenea y un perro dormido junto a las calabazas. Impreso en 3D.", i: "clip", f: "hp-cabana-perro.jpg" },
+  { n: "Colgante Carta con sello", c: "navidad", c2: "lectores", sub: "hp", d: "Sobre blanco con sello rojo dentro de un aro negro. Impreso en 3D.", i: "clip", f: "hp-carta-negro.jpg" },
+  { n: "Colgante Harry en escoba", c: "navidad", c2: "lectores", sub: "hp", d: "Harry volando en su escoba, figura en relieve. Impreso en 3D.", i: "clip", f: "hp-harry-escoba.jpg" },
+  { n: "Colgante Lechuza con cartas", c: "navidad", c2: "lectores", sub: "hp", d: "Lechuza con una carta en el pico dentro de la lechucería. Impreso en 3D.", i: "clip", f: "hp-lechuza-cartas.jpg" },
+  { n: "Caja de luz Dragones", c: "lectores", sub: "alas", d: "Caja luminosa con arco calado: dragones volando entre estrellas sobre un libro abierto. Impresa en 3D.", i: "clip", f: "caja-luz-dragones.jpg" },
+  { n: "Marcapáginas cola de dragón", c: "lectores", sub: "alas", d: "Marcapáginas con forma de cola y patas de dragón que se asoma por el borde del libro. Impreso en 3D.", i: "clip", f: "marcapaginas-dragon.jpg" },
+  { n: "Sujetalibros Andén 9 ¾", c: "lectores", sub: "hp", d: "Sujetalibros con la silueta de Harry en el andén 9 ¾, con carrito, jaula y cartel colgante. Impreso en 3D.", i: "clip", f: "sujetalibros-anden.jpg" },
+  { n: "Letrero de biblioteca: Fantasía", c: "lectores", d: "Letrero colgante con ménsula para estantería, para ordenar tus libros por género. Impreso en 3D.", i: "clip", f: "letrero-fantasia.jpg" },
+  { n: "Sujetalibros Alas", c: "lectores", d: "Par de sujetalibros con forma de alas de plumas. Impresos en 3D.", i: "clip", f: "sujetalibros-alas.jpg" },
+  { n: "Calado «A book a day»", c: "lectores", d: "Pieza calada con ornamentos, círculo en el medio y la frase «A book a day keeps reality away». Impresa en 3D.", i: "clip", f: "calado-book-a-day.jpg" },
+  { n: "Marcapáginas calados guerrera y dragones", c: "lectores", sub: "alas", d: "Marcapáginas calados con siluetas de guerrera, dragones y fuego. Impresos en 3D.", i: "clip", f: "marcapaginas-calados.jpg" },
+  { n: "Marcapáginas arco con dragones", c: "lectores", sub: "alas", d: "Marcapáginas con forma de arco, dragones blancos y estrellas doradas sobre fondo negro. Impreso en 3D.", i: "clip", f: "marcapaginas-arco.jpg" },
+  { n: "Dragón dormilón para apoyar", c: "lectores", sub: "alas", d: "Dragoncito dormido para apoyar sobre el libro, el monitor o un estante. Impreso en 3D.", i: "clip", f: "dragon-dormilon.jpg" },
+  { n: "Marcapáginas clip dragón", c: "lectores", sub: "alas", d: "Marcapáginas tipo clip con alas de dragón. Impreso en 3D.", i: "clip", f: "marcapaginas-clip.jpg" },
+  { n: "Marcapáginas silueta de dragón", c: "lectores", sub: "alas", d: "Marcapáginas calado con la silueta de un dragón con las alas abiertas. Impreso en 3D.", i: "clip", f: "marcapaginas-silueta.jpg" },
   { n: "Bandeja navideña", c: "navidad", d: "Bandeja ovalada de borde ondulado, de 8,29 × 17,5 cm. Para armar tu decoración navideña o usarla de base. Disponible en café con leche o blanca.", i: "clip", fotos: ["bandeja-cafe.jpg", "bandeja-blanca.jpg"], col: ["#F7C57D", "#EDEBEA"], colores: [{ n: "Café con leche", h: "#F7C57D" }, { n: "Blanca", h: "#EDEBEA" }] },
   { n: "Sodita", c: "llaveros", d: "Llavero con forma de sifón de soda. Viene en varios colores.", i: "keychain", f: "llavero-sodita.jpg", p: "50% 68%", col: TODOS },
   { n: "Soporte Curvy", c: "escritorio", d: "Soporte vertical con forma de ola para guardar la notebook parada y ahorrar lugar en el escritorio.", i: "clip", f: "soporte-ola-compu.jpg", p: "50% 65%", col: TODOS },
@@ -702,7 +741,7 @@ function fotosDe(p) { return p.fotos && p.fotos.length ? p.fotos : (p.f ? [p.f] 
 
 function tarjeta(p, k) {
   const precio = PRECIOS[p.n] || "Consultar precio";
-  const apartado = APARTADOS.find(a => a.id === p.c).nombre;
+  const apartado = [p.c, p.c2].filter(Boolean).map(id => APARTADOS.find(a => a.id === id).nombre).join(" · ");
   const fs = fotosDe(p);
   const mas = fs.length > 1 ? `<span class="mas">${fs.length} fotos</span>` : "";
   const visual = fs.length
@@ -712,7 +751,7 @@ function tarjeta(p, k) {
   const accion = p.custom
     ? `<button class="accion" type="button" data-lampara>Armar la mía</button>`
     : `<span class="acc"><button class="carro" type="button" data-carro aria-label="Agregar ${p.n} al pedido"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 4h2.5l2 11h10l2-8H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="19.5" r="1.6" fill="currentColor"/><circle cx="17" cy="19.5" r="1.6" fill="currentColor"/></svg></button><a class="accion" href="${wa("Hola! Quiero consultar por: " + p.n)}">Consultar</a></span>`;
-  return `<article class="card" data-c="${p.c}" data-k="${k}">
+  return `<article class="card" data-c="${p.c}"${p.sub ? ` data-sub="${p.sub}"` : ""}${p.c2 ? ` data-c2="${p.c2}"` : ""} data-k="${k}">
     <button class="media" type="button" aria-label="Ver fotos de ${p.n}">${visual}${mas}</button>
     <div class="info">
       <span class="cat">${apartado}</span>
@@ -736,10 +775,16 @@ tabs.innerHTML = APARTADOS.map((a, k) =>
   `<button class="tab" role="tab" type="button" data-id="${a.id}" aria-selected="${k === 0}">${a.nombre}</button>`
 ).join("");
 
+const SUBS = { lectores: [{ id: "todo", n: "Todo" }, { id: "hp", n: "Harry Potter" }, { id: "alas", n: "Alas de Sangre" }] };
+let subSel = "todo", ultimoId = "todo";
 function filtrar(id) {
   let n = 0;
+  if (id !== ultimoId) { subSel = "todo"; ultimoId = id; }
+  const subs = SUBS[id], elSubs = document.getElementById("subs");
+  elSubs.hidden = !subs;
+  if (subs) elSubs.innerHTML = subs.map(s => `<button class="chip" type="button" data-sub="${s.id}" aria-pressed="${s.id === subSel}">${s.n}</button>`).join("");
   grid.querySelectorAll(".card").forEach(c => {
-    const ver = id === "todo" || c.dataset.c === id;
+    const ver = id === "todo" || ((c.dataset.c === id || c.dataset.c2 === id) && (!subs || subSel === "todo" || c.dataset.sub === subSel));
     c.hidden = !ver;
     if (ver) n++;
   });
@@ -761,6 +806,7 @@ tabs.addEventListener("click", e => {
   if (b) filtrar(b.dataset.id);
 });
 filtrar("todo");
+document.getElementById("subs").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (b) { subSel = b.dataset.sub; filtrar(ultimoId); } });
 
 const vPuntos = document.getElementById("vPuntos");
 vPuntos.innerHTML = CTAS.map((c, i) => `<button type="button" data-i="${i}" aria-label="Ir a ${c.t}"></button>`).join("");
@@ -842,7 +888,7 @@ function abrirFicha(k, desde) {
   const p = PRODUCTOS[k], fs = fotosDe(p);
   ficha = { p, fs };
   abridor = desde || null;
-  $("mCat").textContent = APARTADOS.find(a => a.id === p.c).nombre;
+  $("mCat").textContent = [p.c, p.c2].filter(Boolean).map(id => APARTADOS.find(a => a.id === id).nombre).join(" · ");
   $("mTitulo").textContent = p.n;
   $("mPrecio").textContent = PRECIOS[p.n] || "Consultar precio";
   $("mDesc").textContent = p.d;
@@ -1275,7 +1321,8 @@ $("cartLista").addEventListener("click", e => {
 const agEl = $("ag");
 let ag = { it: null, cant: 1, color: 0, colores: null };
 function abrirAgregar(it) {
-  ag = { it, cant: 1, color: 0, colores: it.colores || null };
+  ag = { it, cant: 1, color: 0, colores: it.colores || null, set: !!it.set };
+  $("agSet").hidden = !ag.set; if (ag.set) $("agSetTipo").options[0].textContent = `Set completo (${it.nSet}): $10.000`; $("agSetTipo").value = "set"; $("agSetCuales").value = "";
   $("agTitulo").textContent = it.nombre;
   $("agDetalle").textContent = it.detalle || "";
   $("agDetalle").hidden = !it.detalle;
@@ -1286,25 +1333,32 @@ function abrirAgregar(it) {
   pintarAg();
   agEl.hidden = false; document.body.classList.add("bloqueado");
 }
+const precioAg = () => ag.set ? ($("agSetTipo").value === "set" ? ag.it.precioSet : ag.it.precioUno) : ag.it.precio;
 function pintarAg() {
   $("agCant").textContent = ag.cant;
   if (ag.colores) {
     $("agColorN").textContent = ag.colores[ag.color].n;
     document.querySelectorAll("#agSw .sw").forEach((b, i) => b.setAttribute("aria-pressed", i === ag.color));
   }
-  const p = ag.it.precio;
+  const p = precioAg();
   $("agPrecio").textContent = p ? `${peso(p * ag.cant)}` : "Precio a cotizar";
+  $("agCantT").textContent = ag.set && $("agSetTipo").value === "set" ? "Cantidad de sets" : "Cantidad";
 }
 function cerrarAg() { agEl.hidden = true; if (modal.hidden && cartEl.hidden) document.body.classList.remove("bloqueado"); }
 $("agCerrar").addEventListener("click", cerrarAg);
 agEl.addEventListener("click", e => { if (e.target === agEl) cerrarAg(); });
+$("agSetTipo").addEventListener("change", pintarAg);
 $("agMenos").addEventListener("click", () => { ag.cant = Math.max(1, ag.cant - 1); pintarAg(); });
 $("agMas").addEventListener("click", () => { ag.cant = Math.min(99, ag.cant + 1); pintarAg(); });
 $("agSw").addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) { ag.color = +b.dataset.i; pintarAg(); } });
 $("agOk").addEventListener("click", () => {
   const it = ag.it;
-  const detalle = ag.colores ? "Color " + ag.colores[ag.color].n.toLowerCase() : (it.detalle || "");
-  sumar({ nombre: it.nombre, detalle, cant: ag.cant, precio: it.precio || null });
+  let detalle = ag.colores ? "Color " + ag.colores[ag.color].n.toLowerCase() : (it.detalle || "");
+  if (ag.set) {
+    const completo = $("agSetTipo").value === "set", cuales = $("agSetCuales").value.trim();
+    detalle = completo ? "Set completo" : "Individual" + (cuales ? ": " + cuales : " (a aclarar cuáles)");
+    sumar({ nombre: it.nombre + (completo ? " (set completo)" : ""), detalle, cant: ag.cant, precio: precioAg() });
+  } else sumar({ nombre: it.nombre, detalle, cant: ag.cant, precio: it.precio || null });
   cerrarAg();
   if (!modal.hidden) cerrarFicha && cerrarFicha();
   abrirPedido();
@@ -1318,7 +1372,7 @@ function coloresDe(p) {
 function agregarDe(k) {
   const p = PRODUCTOS[k];
   if (p.personalizable) { abrirFicha(k); setTimeout(() => $("mAgregar").scrollIntoView({ behavior: "smooth", block: "center" }), 150); return; }
-  abrirAgregar({ nombre: p.n, precio: numDe(PRECIOS[p.n]), colores: coloresDe(p), detalle: coloresDe(p) ? "" : "El color lo coordinamos por WhatsApp." });
+  abrirAgregar({ nombre: p.n, precio: numDe(PRECIOS[p.n]), colores: coloresDe(p), set: !!p.set, nSet: p.nSet, precioSet: p.precioSet, precioUno: p.precioUno, detalle: coloresDe(p) ? "" : "El color lo coordinamos por WhatsApp." });
 }
 $("mAgregar").addEventListener("click", () => {
   const p = ficha.p, precio = numDe(PRECIOS[p.n]);
@@ -1326,7 +1380,7 @@ $("mAgregar").addEventListener("click", () => {
   else if (p.personalizable === "tecla") {
     const t = TECLAS[tEstado.clave];
     abrirAgregar({ nombre: "Cubretecla " + p.n, precio, detalle: `Color ${PALETA[tEstado.t1].n.toLowerCase()}${t.solo ? "" : ", " + (t.detalle || "detalle").toLowerCase() + " " + PALETA[tEstado.t2].n.toLowerCase()}. Medidas: las coordinamos por WhatsApp.` });
-  } else abrirAgregar({ nombre: p.n, precio, colores: coloresDe(p), detalle: coloresDe(p) ? "" : "El color lo coordinamos por WhatsApp." });
+  } else abrirAgregar({ nombre: p.n, precio, colores: coloresDe(p), set: !!p.set, nSet: p.nSet, precioSet: p.precioSet, precioUno: p.precioUno, detalle: coloresDe(p) ? "" : "El color lo coordinamos por WhatsApp." });
 });
 $("lampAgregar").addEventListener("click", () => abrirAgregar({ nombre: "Lámpara Dreamy (armada)", precio: numDe(PRECIOS["Lámpara Dreamy"]), detalle: `Base ${COLORES[estado.base].n.toLowerCase()}, pantalla ${COLORES[estado.pantalla].n.toLowerCase()}, luz ${LUCES[estado.luz].n.toLowerCase()}.` }));
 
